@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-in-1 Classroom Helper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#070f26);--panel:light-dark(#fff,#101c3f);--ink:light-dark(#0b1f4b,#e6ebf7);--mut:light-dark(#56627f,#9ca8c6);--line:light-dark(#dbe1ee,#25335d);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#17804f,#4cc98a);--warn:light-dark(#b5560b,#f0a35a);--soft:light-dark(#e6eaf4,#1a2850);--btn:light-dark(#0b1f4b,#3a5bd6);--barc:light-dark(#0b1f4b,#6c8cff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;background:var(--soft);color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.b1{background:var(--btn);color:#fff}.b3{background:var(--acc);color:#fff}.ok{background:var(--ok);color:#fff}
+.sm{min-height:36px;padding:0 10px;font-size:14px}
+input,select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;min-height:44px;padding:0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:18px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(26px,4vw,38px)}
+.top p{margin:4px 0 0;color:#b9c4e4;font-size:15px}
+.who{display:flex;gap:10px;align-items:center;color:#d4dcf3;font-size:15px}
+.who button{background:#13285e;color:#fff}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav button{background:transparent;color:#c9d2ee;border-radius:10px 10px 0 0;flex:none}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:20px 0 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:22px;margin-bottom:10px}
+.card h3{font-size:17px;margin:18px 0 8px}
+.login{max-width:420px;margin:40px auto}
+.login form{display:flex;flex-direction:column;gap:12px}
+.login label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.err{color:var(--acc);margin:0}
+.feed{background:#06102b;border-radius:12px;padding:14px;color:#dfe6fb;display:flex;flex-direction:column;gap:10px}
+.camslot video{width:100%;border-radius:8px;background:#000;display:block;transform:scaleX(-1)}
+.camslot p{margin:40px 0;text-align:center;color:#8fa0cf}
+.live{font-size:13px;color:#8fa0cf}.live b{color:#ff5c93}
+.msg{background:#0e2156;border-left:4px solid #4c7dff;padding:8px 12px;border-radius:6px;font-size:15px}
+.msg.f{border-color:var(--acc)}.msg.e{border-color:#f0a35a}
+.rec{height:8px;background:#2a0d22;border-radius:4px;overflow:hidden;margin-top:6px}
+.rec i{display:block;height:100%;width:0;background:var(--acc);animation:fill 10s linear forwards}
+@keyframes fill{to{width:100%}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row input{flex:1 1 180px}
+.log{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.log li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log time{color:var(--mut)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);margin-right:6px;white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.chip.w{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.f{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.flag{padding:16px 0;border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--soft);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:800 34px/1.1 "Red Hat Display",sans-serif}
+.stat span{font-size:14px;color:var(--mut)}.stat.bad b{color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:100px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px}
+.bar u{display:block;height:14px;background:var(--barc);border-radius:3px}
+.bar u.c{background:var(--line)}.bar u.a{background:var(--acc)}
+.bar em{font-style:normal;text-align:right}
+.two{display:flex;flex-direction:column;gap:3px}
+.sugg,.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.seg button[aria-pressed=true]{background:var(--btn);color:#fff}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr) auto}.tl li time{grid-column:1/-1}}
+.tl time{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.alert{border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent);padding:10px 14px;border-radius:6px;margin-bottom:8px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+#clip{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:9}
+#clip.on{display:grid}
+#clip .box{background:#06102b;color:#e6ebf7;border-radius:14px;padding:18px;width:min(640px,100%)}
+#clip video{width:100%;border-radius:8px;margin:12px 0;background:#000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>4-in-1 Classroom Helper</h1><p id="sub"></p></div>
+    <div class="who" id="who"></div>
+  </div>
+  <nav id="tabs" role="tablist"></nav>
+</div></header>
+<main><div class="wrap" id="view"><p>Loading…</p></div></main>
+<div id="clip" role="dialog" aria-modal="true" aria-label="Flag clip"><div class="box">
+  <h3 id="clipT"></h3><video id="clipV" controls playsinline></video>
+  <button id="clipX">Close</button>
+</div></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8.6/dist/teachablemachine-pose.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/speech-commands@0.4.0/dist/speech-commands.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
