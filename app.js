@@ -75,6 +75,7 @@ async function afterLogin() {
   const r = await db.from('staff').select('*').eq('id', u.id).maybeSingle();
   if (r.error || !r.data) { await db.auth.signOut(); return showLogin('This account is not on the staff list. Ask the class teacher to add it.'); }
   S.me = r.data;
+  if (S.me.role === 'admin') { S.me.admin = true; S.me.role = 'class_teacher'; }   // app admin: same rights as the class teacher
   S.period = S.me.subject && C.SUBJECTS.includes(S.me.subject) ? S.me.subject : C.SUBJECTS[0];
   if (S.me.role === 'principal') S.tab = 'history';
   try { await loadAll(); } catch (e) { S.err = 'Could not load data: ' + e.message; }
@@ -461,7 +462,7 @@ function tabsFor() {
 }
 function draw() {
   if (!S.me) return;
-  const roleName = { class_teacher: 'class teacher', teacher: (S.me.subject || 'subject') + ' teacher', principal: 'principal' }[S.me.role];
+  const roleName = S.me.admin ? 'app admin' : { class_teacher: 'class teacher', teacher: (S.me.subject || 'subject') + ' teacher', principal: 'principal' }[S.me.role];
   $('#who').innerHTML = `<span>${esc(S.me.name)}, ${esc(roleName)}</span><button data-out="1">Sign out</button>`;
   const tabs = tabsFor();
   if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];

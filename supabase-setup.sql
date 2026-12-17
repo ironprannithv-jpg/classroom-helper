@@ -7,7 +7,7 @@
 create table public.staff (
   id uuid primary key references auth.users on delete cascade,
   name text not null,
-  role text not null check (role in ('class_teacher', 'teacher', 'principal')),
+  role text not null check (role in ('admin', 'class_teacher', 'teacher', 'principal')),
   subject text            -- for subject teachers, e.g. 'Maths' (must match a subject in config.js)
 );
 
@@ -47,7 +47,7 @@ create index records_day on public.records (day);
 
 create or replace function public.my_role() returns text
 language sql stable security definer set search_path = public
-as $$ select role from public.staff where id = auth.uid() $$;
+as $$ select case when role = 'admin' then 'class_teacher' else role end from public.staff where id = auth.uid() $$;  -- admin gets class-teacher rights
 
 create or replace function public.my_subject() returns text
 language sql stable security definer set search_path = public
@@ -106,6 +106,7 @@ create policy "class teacher deletes clips" on storage.objects
 
 -- 5. Add the staff (run AFTER creating their logins) ----------------------
 -- Supabase > Authentication > Users > Add user > Create new user (email + password, tick Auto Confirm).
+-- The app maker can be added with role 'admin' (same rights as the class teacher).
 -- Then change the emails, names and subjects below and run only these lines:
 --
 -- insert into public.staff (id, name, role, subject)

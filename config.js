@@ -4,7 +4,7 @@ window.APP_CONFIG = {
   SUPABASE_URL: 'https://vriirgbxbdmlholpbyqu.supabase.co',
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyaWlyZ2J4YmRtbGhvbHBieXF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTIxNDQsImV4cCI6MjExMzA4ODE0NH0.rv5swrv9-gSx1hHhC2-6GOrOhZC6oZNK4k3wbAUr0JQ',
 
-  CLASS_NAME: 'Class 9 B',
+  CLASS_NAME: 'Class 9',
   SUBJECTS: ['Maths', 'Science', 'English', 'Tamil', 'Social Science', 'AI'],
 
   LATE_AFTER: '08:15',        // morning arrivals after this time are marked Late
