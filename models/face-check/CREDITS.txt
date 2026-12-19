@@ -1,0 +1,28 @@
+Face check: smiling faces near the camera, used together with the laughing sound
+
+Files
+- face_landmarker.task: MediaPipe Face Landmarker by Google. Finds faces and gives 52 face
+  expression scores (for example "mouth smile left").
+  https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+  Licence: Apache License 2.0. The file is unchanged.
+- smile-model.json and smile-model.bin: a picture model made for this project. It looks at the
+  face itself (64 x 64, grey) and says how likely it is to be smiling.
+- smile.json: a small checker of the 52 expression scores, and the numbers that mix it with the
+  picture model into one smiling score from 0 to 1.
+
+Training photos (only the trained numbers are stored here, not the photos)
+- facial_expressions by muxspace: https://github.com/muxspace/facial_expressions
+  (Apache License 2.0). 13,351 faces labelled happiness, neutral, anger, surprise and others.
+- SMILEsmileD by Daniel Hromada: https://github.com/hromi/SMILEsmileD
+  13,165 faces labelled smiling or not smiling (faces from Labeled Faces in the Wild). No licence
+  is stated; used for learning purposes only.
+Split: 18,561 faces to train, 2,651 to tune the mix, 5,304 kept aside for testing.
+
+Test on 4,396 faces never used in training (one look at one face):
+- at 0.95 (the app's SMILE_MIN): straight faces wrongly called smiling 0.3%; of the faces it called
+  smiling, 99.1% really were; it found 54.8% of smiling faces in a single look (the app takes
+  several looks a second and needs 2 smiling looks)
+- at 0.70: smiles found 78.7% (expression scores alone: 68.1%), straight faces wrongly called
+  smiling 2.5% (expression scores alone: 3.6%)
+
+Everything runs inside the browser. No picture is sent anywhere for the face check.
