@@ -1,0 +1,33 @@
+Sound model: Background Noise, Talking, Laughing (giggles and chuckles count as Laughing)
+
+The model in this folder was trained for this project on public recordings. No recordings are
+stored in the app; only the trained model files (model.json, weights.bin, metadata.json) are here.
+
+Recordings used for training, with thanks:
+
+1. EmoGator vocal burst dataset (laughs, giggles and other voice sounds such as gasps and sighs)
+   F. Buhl, "EmoGator: A New Open Source Vocal Burst Dataset with Baseline Machine Learning
+   Classification Methodologies", 2023. https://github.com/fredbuhl/EmoGator
+   Licence: Apache License 2.0
+
+2. ESC-50 environmental sound dataset (room sounds, coughs, sneezes, laughing)
+   K. J. Piczak, "ESC: Dataset for Environmental Sound Classification", Proceedings of the
+   23rd ACM International Conference on Multimedia, 2015. https://github.com/karolpiczak/ESC-50
+   Licence: Creative Commons Attribution-NonCommercial 3.0 (non-commercial use only).
+   Clips originally from freesound.org.
+
+3. Coswara dataset (coughs, breathing, counting and vowel sounds recorded on people's own phones
+   and laptops; only the sounds were used, none of the other information)
+   N. Sharma et al., "Coswara - A Database of Breathing, Cough, and Voice Sounds for COVID-19
+   Diagnosis", Interspeech 2020. LEAP Lab, Indian Institute of Science, Bangalore.
+   https://github.com/iiscleap/Coswara-Data
+   Licence: Creative Commons Attribution 4.0
+
+4. AudioMNIST (spoken digits by 60 speakers)
+   S. Becker et al., "AudioMNIST: Exploring Explainable Artificial Intelligence for Audio
+   Analysis on a Simple Benchmark", Journal of the Franklin Institute, 2023.
+   https://github.com/soerenab/AudioMNIST
+   Licence: MIT
+
+Because one source (ESC-50) is for non-commercial use only, use this model for school and
+learning purposes only.
