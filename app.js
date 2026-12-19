@@ -80,8 +80,9 @@ const live = { on: false, status: '', rec: 0 };
 const att = { on: false, session: null, seen: new Set(), streak: { name: null, n: 0 } };
 const test = { on: false, since: 0, label: null, max: 0 };
 const sound = { prev: null };   // the sound model's previous answer
-const hud = { face: null, uni: null, pose: null, snd: null };
-const demo = { person: null, uni: 'Full uniform', pose: 'Writing', voice: null, t1: 0, t2: 0 };
+const hud = { face: null, uni: null, pose: null, snd: null, smile: null };
+const fc = { looks: [], boxes: [], n: 0, scan: 0, busy: false, cv: null, timer: null };   // face check: recent looks at faces
+const demo = { person: null, uni: 'Full uniform', pose: 'Writing', voice: null, smile: false, t1: 0, t2: 0 };
 const lastFlag = {}, warned = {};
 let stream = null, timer = null, ticking = false, tickN = 0, voiceLog = [];
 let recorder = null, initChunk = null, ring_ = [], waiting = [];
@@ -250,6 +251,25 @@ async function loadAudio(p) {
   await r.ensureModelLoaded();
   return r;
 }
+const MP_VERSION = '0.10.32';   // MediaPipe face landmark library
+async function loadFaceCheck(p) {
+  if (!p) throw new Error('off');
+  const base = new URL(p, location.href).href;
+  const smile = await fetch(base + 'smile.json').then(r => { if (!r.ok) throw new Error('smile.json ' + r.status); return r.json(); });
+  const cdn = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`;
+  const mp = await import(cdn + '/vision_bundle.mjs');
+  const files = await mp.FilesetResolver.forVisionTasks(cdn + '/wasm');
+  const make = delegate => mp.FaceLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: base + 'face_landmarker.task', delegate },
+    runningMode: 'IMAGE', numFaces: 4, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.5
+  });
+  let lm;
+  try { lm = await make('GPU'); } catch (e) { lm = await make('CPU'); }
+  const idx = {}; smile.names.forEach((n, i) => { idx[n] = i; });
+  let pic = null;   // picture-based smile model (looks at the face itself), used together with the expression scores
+  if (smile.mix) { try { pic = await tf.loadLayersModel(base + 'smile-model.json'); tf.tidy(() => pic.predict(tf.zeros([1, 64, 64, 1]))); } catch (e) { console.warn('smile picture model', e); } }
+  return { lm, smile, idx, pic };
+}
 async function loadModels() {
   const P_ = C.MODELS;
   const jobs = {
@@ -257,7 +277,8 @@ async function loadModels() {
     uniform: () => tmImage.load(P_.uniform + 'model.json', P_.uniform + 'metadata.json'),
     pose: () => tmPose.load(P_.pose + 'model.json', P_.pose + 'metadata.json'),
     sounds: () => loadAudio(P_.sounds),
-    voices: () => loadAudio(P_.voices)
+    voices: () => loadAudio(P_.voices),
+    facecheck: () => loadFaceCheck(P_.facecheck)
   };
   for (const k of Object.keys(jobs)) {
     if (M[k]) continue;
@@ -271,16 +292,16 @@ function demoModels() {
   M.faces = { predict: async () => demo.person ? [{ className: demo.person, probability: 0.9 + r() * 0.08 }, { className: C.NO_ONE_CLASS, probability: 0.02 }] : [{ className: C.NO_ONE_CLASS, probability: 0.93 + r() * 0.05 }] };
   M.uniform = { predict: async () => [{ className: demo.uni, probability: 0.84 + r() * 0.12 }] };
   M.pose = { estimatePose: async () => ({ posenetOutput: null }), predict: async () => [{ className: demo.pose, probability: 0.82 + r() * 0.14 }] };
-  M.sounds = { demo: true }; M.voices = { demo: true };
+  M.sounds = { demo: true }; M.voices = { demo: true }; M.facecheck = { demo: true };
 }
 
 /* ---------------- Camera and dashcam memory ---------------- */
 async function camOn() {
   if (DEMO) {
     demoModels();
-    ['faces', 'uniform', 'pose', 'sounds', 'voices'].forEach(k => { MS[k] = 'ready'; });
+    ['faces', 'uniform', 'pose', 'sounds', 'voices', 'facecheck'].forEach(k => { MS[k] = 'ready'; });
     live.on = true; live.status = 'Demo camera running'; keepAwake(true);
-    hud.snd = { label: 'Background Noise', p: 0.9 };
+    hud.snd = { label: 'Background Noise', p: 0.9 }; hud.smile = { label: 'Faces, no smile', p: 0.08 };
     timer = setInterval(tick, 400);
     draw();
     say('Demo camera on. Use the demo buttons to act out what the camera would see.');
@@ -297,10 +318,12 @@ async function camOn() {
   startDashcam();
   await startListening();
   timer = setInterval(tick, 400);
+  if (M.facecheck) faceLoop();
   live.status = 'Running'; draw();
 }
 async function camOff() {
   clearInterval(timer); timer = null;
+  clearTimeout(fc.timer); fc.timer = null; fc.looks = []; fc.boxes = [];
   if (!DEMO) {
     try { if (typeof M.sounds?.isListening === 'function' && M.sounds.isListening()) await M.sounds.stopListening(); } catch (e) {}
     try { if (typeof M.voices?.isListening === 'function' && M.voices.isListening()) await M.voices.stopListening(); } catch (e) {}
@@ -313,7 +336,7 @@ async function camOff() {
   demo.person = null; demo.pose = 'Writing';
   if (att.on) await endAtt();
   live.on = false; test.on = false; live.status = ''; keepAwake(false);
-  hud.face = hud.uni = hud.pose = hud.snd = null;
+  hud.face = hud.uni = hud.pose = hud.snd = hud.smile = null;
   draw();
 }
 function startDashcam() {
@@ -358,9 +381,17 @@ async function startListening() {
         const i = labels.indexOf(lab);
         if (i < 0) continue;
         const now = sc[i], before = prev.sc[i];
-        if ((bi === i && now >= C.SOUND_MIN && before >= C.SOUND_SUPPORT) || (prev.bi === i && before >= C.SOUND_MIN && now >= C.SOUND_SUPPORT)) {
+        const peak = min => (bi === i && now >= min && before >= C.SOUND_SUPPORT) || (prev.bi === i && before >= min && now >= C.SOUND_SUPPORT);
+        let how = null;
+        if (lab === 'Laughing' && M.facecheck) {
+          // With the face check on: a laughing sound plus a smiling face at the same moment,
+          // or, if no smiling face is seen, a laughing sound that is very sure two answers in a row.
+          if (smilesNow() >= C.SMILE_LOOKS && peak(C.SOUND_MIN_WITH_FACE)) how = 'heard and seen';
+          else if (bi === i && prev.bi === i && now >= C.SOUND_MIN_ALONE && before >= C.SOUND_MIN_ALONE) how = 'heard';
+        } else if (peak(C.SOUND_MIN)) how = 'heard';
+        if (how) {
           sound.prev = null;
-          raiseFlag(lab, Math.max(now, before), 'sound');
+          raiseFlag(lab, Math.max(now, before), 'sound', how);
           break;
         }
       }
@@ -385,6 +416,81 @@ function guessVoice() {
   if (bi < 0 || avg[bi] < C.VOICE_MIN) return null;
   const st = byName(labels[bi]);
   return st ? { id: st.id, conf: Math.round(avg[bi] * 100) } : null;
+}
+
+/* ---------------- Face check: smiling faces near the camera ---------------- */
+// About six times a second, look at one part of the picture: mostly close-ups of faces found in the last
+// 3 seconds, otherwise the whole picture and then each quarter (so faces further away are found too).
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+function smileLogit(cats) {   // expression-score checker: returns its score before the 0-to-1 squash
+  const S = M.facecheck.smile; let z = S.b;
+  for (const c of cats) { const i = M.facecheck.idx[c.categoryName]; if (i !== undefined) z += S.w[i] * c.score; }
+  return z;
+}
+function faceCut(box) {   // the face as a 64x64 grey picture, cut the same way as for training
+  const c = fc.fcv || (fc.fcv = document.createElement('canvas')); c.width = c.height = 64;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.clearRect(0, 0, 64, 64);
+  const s = Math.max(box.w, box.h) * 1.1;
+  g.drawImage(video, box.x + box.w / 2 - s / 2, box.y + box.h / 2 - s / 2, s, s, 0, 0, 64, 64);
+  const d = g.getImageData(0, 0, 64, 64).data, a = new Float32Array(4096);
+  for (let i = 0; i < 4096; i++) a[i] = ((d[4 * i] * 19595 + d[4 * i + 1] * 38470 + d[4 * i + 2] * 7471 + 32768) >> 16) / 255;
+  return a;
+}
+function smilesNow() {   // looks with a smiling face in the last 2 seconds
+  const now = performance.now();
+  return DEMO ? (demo.smile ? C.SMILE_LOOKS : 0) : fc.looks.filter(l => now - l.t <= 2000 && l.s >= C.SMILE_MIN).length;
+}
+function faceLoop() {   // a slower computer gets fewer looks a second, so the page stays smooth
+  if (!live.on || !M.facecheck?.lm) return;
+  const t0 = performance.now();
+  faceLook();
+  fc.timer = setTimeout(faceLoop, Math.max(160, 2.5 * (performance.now() - t0)));
+}
+function faceLook() {
+  if (fc.busy || !M.facecheck?.lm || !live.on || video.readyState < 2 || !video.videoWidth) return;
+  fc.busy = true;
+  try {
+    const W = video.videoWidth, H = video.videoHeight, now = performance.now();
+    const clamp = (x, y, w, h) => { w = Math.min(w, W); h = Math.min(h, H); return [Math.max(0, Math.min(x, W - w)), Math.max(0, Math.min(y, H - h)), w, h]; };
+    fc.boxes = fc.boxes.filter(b => now - b.t < 3000);
+    fc.n++;
+    let r;
+    if (fc.boxes.length && fc.n % 4) {
+      const b = fc.boxes[fc.n % fc.boxes.length], s = Math.max(b.w, b.h) * 2.6;
+      r = clamp(b.x + b.w / 2 - s * 0.67, b.y + b.h / 2 - s * 0.5, s * 1.33, s);
+    } else {
+      const q = [[0, 0, W, H], [0, 0, W / 2, H / 2], [W / 2, 0, W / 2, H / 2], [0, H / 2, W / 2, H / 2], [W / 2, H / 2, W / 2, H / 2]];
+      r = q[fc.scan++ % q.length];
+    }
+    const cv = fc.cv || (fc.cv = document.createElement('canvas'));
+    cv.width = Math.max(1, Math.round(r[2])); cv.height = Math.max(1, Math.round(r[3]));
+    cv.getContext('2d').drawImage(video, r[0], r[1], r[2], r[3], 0, 0, cv.width, cv.height);
+    const res = M.facecheck.lm.detect(cv);
+    const found = res.faceBlendshapes || [];
+    const faces = found.map((bs, k) => {
+      let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+      for (const p of res.faceLandmarks[k]) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+      const box = { x: r[0] + x0 * r[2], y: r[1] + y0 * r[3], w: (x1 - x0) * r[2], h: (y1 - y0) * r[3], t: now };
+      const same = fc.boxes.findIndex(o => Math.abs(o.x + o.w / 2 - box.x - box.w / 2) < box.w && Math.abs(o.y + o.h / 2 - box.y - box.h / 2) < box.h);
+      if (same >= 0) fc.boxes[same] = box; else fc.boxes.push(box);
+      return { z: smileLogit(bs.categories), box };
+    });
+    const { pic, smile } = M.facecheck;
+    if (pic && faces.length) {   // both checks together: the expression scores and the face picture
+      const cuts = new Float32Array(faces.length * 4096); faces.forEach((f, k) => cuts.set(faceCut(f.box), k * 4096));
+      const pp = tf.tidy(() => pic.predict(tf.tensor4d(cuts, [faces.length, 64, 64, 1])).dataSync());
+      faces.forEach((f, k) => { const q = Math.min(1 - 1e-4, Math.max(1e-4, pp[k])); f.s = sigmoid(smile.mix.picture * Math.log(q / (1 - q)) + smile.mix.scores * f.z + smile.mix.b); });
+    } else faces.forEach(f => { f.s = sigmoid(f.z); });
+    const best = faces.reduce((m, f) => Math.max(m, f.s), 0);
+    fc.boxes = fc.boxes.slice(-6);
+    fc.looks.push({ t: now, s: best, n: found.length });
+    fc.looks = fc.looks.filter(l => now - l.t < 4000);
+    const recent = fc.looks.filter(l => now - l.t <= 2000);
+    const top = Math.max(0, ...recent.map(l => l.s));
+    hud.smile = recent.some(l => l.n) ? { label: top >= C.SMILE_MIN ? 'Smiling face' : 'Faces, no smile', p: top } : { label: 'No face close enough', p: 0 };
+    paintHUD();
+  } catch (e) { console.warn('face check', e); }
+  fc.busy = false;
 }
 
 /* ---------------- Watching: faces, uniform, pose ---------------- */
@@ -455,7 +561,7 @@ async function markPresent(top) {
 }
 
 /* ---------------- Flags ---------------- */
-async function raiseFlag(label, prob, kind) {
+async function raiseFlag(label, prob, kind, how) {
   const now = Date.now();
   if (now - (lastFlag[kind] || 0) < C.FLAG_COOLDOWN_SECONDS * 1000) return;
   lastFlag[kind] = now;
@@ -465,7 +571,7 @@ async function raiseFlag(label, prob, kind) {
     try { const f = best(await M.faces.predict(video)); const st = byName(f.className); if (st && f.probability >= C.FACE_MIN) sid = st.id; } catch (e) {}
   }
   if (kind === 'sound') guess = guessVoice();
-  const m = { t: `Possible: ${label.toLowerCase()}${sid ? ' (' + first(sid) + ')' : guess ? ', voice sounds like ' + first(guess.id) + ' (' + guess.conf + '%)' : ''}, ${hm(t)}. Please check`, f: true, rec: true };
+  const m = { t: `Possible: ${label.toLowerCase()}${how ? ' (' + how + ')' : ''}${sid ? ' (' + first(sid) + ')' : guess ? ', voice sounds like ' + first(guess.id) + ' (' + guess.conf + '%)' : ''}, ${hm(t)}. Please check`, f: true, rec: true };
   S.msgs.push(m);
   toast(m.t, 'f');
   live.rec++;
@@ -505,9 +611,9 @@ function sim(kind) {
   if (kind === 'laugh') {
     if (Date.now() - (lastFlag.sound || 0) < C.FLAG_COOLDOWN_SECONDS * 1000) return say('One sound flag at a time. Try again in a few seconds.', 'e');
     demo.voice = Math.random() < 0.8 ? rnd(pool) : null;
-    hud.snd = { label: 'Laughing', p: 0.87 }; paintHUD();
-    raiseFlag('Laughing', 0.87, 'sound');
-    setTimeout(() => { hud.snd = { label: 'Background Noise', p: 0.9 }; paintHUD(); }, 2500);
+    hud.snd = { label: 'Laughing', p: 0.87 }; hud.smile = { label: 'Smiling face', p: 0.91 }; demo.smile = true; paintHUD();
+    raiseFlag('Laughing', 0.87, 'sound', smilesNow() >= C.SMILE_LOOKS ? 'heard and seen' : 'heard');
+    setTimeout(() => { hud.snd = { label: 'Background Noise', p: 0.9 }; hud.smile = { label: 'Faces, no smile', p: 0.08 }; demo.smile = false; paintHUD(); }, 2500);
   }
 }
 
@@ -766,10 +872,10 @@ function closeStoryNow() {
 /* ---------------- Classroom ---------------- */
 function vClass() {
   const todayRecs = S.recs.filter(x => x.day === today()).sort(order);
-  const names = { faces: 'Faces', uniform: 'Uniform', pose: 'Test behaviour', sounds: 'Sounds', voices: 'Voices' };
+  const names = { faces: 'Faces', uniform: 'Uniform', pose: 'Test behaviour', sounds: 'Sounds', voices: 'Voices', facecheck: 'Face check' };
   const mcls = s => s === 'ready' ? 'ready' : s === 'loading' ? 'loading' : s === 'not found' ? 'missing' : '';
   const meter = (id, t) => `<div class="meter" id="m-${id}"><small><span>${t}</span><span class="pc">—</span></small><b>Waiting…</b><div class="tr"><i style="width:0"></i></div></div>`;
-  const meters = [M.faces && meter('face', 'FACE'), M.uniform && meter('uni', 'UNIFORM'), M.pose && test.on && meter('pose', 'TEST'), M.sounds && meter('snd', 'SOUND')].filter(Boolean).join('');
+  const meters = [M.faces && meter('face', 'FACE'), M.uniform && meter('uni', 'UNIFORM'), M.pose && test.on && meter('pose', 'TEST'), M.sounds && meter('snd', 'SOUND'), M.facecheck && meter('smile', 'FACE CHECK')].filter(Boolean).join('');
   const tags = `<span class="live">LIVE</span>${att.on ? `<span>${att.session.toUpperCase()} ATTENDANCE ${att.seen.size}/${S.students.length}</span>` : ''}${test.on ? '<span>TEST MODE</span>' : ''}${live.rec ? '<span class="rec">REC 20 s</span>' : ''}`;
   const feed = S.msgs.slice(-4).reverse();
   return `<div class="g g21">
@@ -796,7 +902,7 @@ function vClass() {
           <button class="sm" data-sim="laugh">${ic('mic')}Someone laughs loudly</button></div>` : ''}
         <h3 style="font-size:14px;margin:18px 0 10px">Models</h3>
         <div class="models">${Object.keys(names).map(k => `<div class="model ${mcls(MS[k])}"><i></i>${names[k]}<span class="mut" style="margin-left:auto;font-size:11px">${esc(MS[k] || 'off')}</span></div>`).join('')}</div>
-        <p class="sub" style="margin-top:12px">Laughing and giggling are listened for whenever the camera is on.</p>
+        <p class="sub" style="margin-top:12px">Laughing and giggling are listened for whenever the camera is on, and checked against smiling faces near the camera.</p>
       </div>
       <div class="card"><div class="hd"><h2>${ic('clock')}Saved today</h2><span class="chip c">${todayRecs.length}</span></div>
         <ul class="list scrolly">${todayRecs.map(recItem).join('') || '<li class="empty">Nothing yet today.</li>'}</ul></div>
@@ -815,6 +921,7 @@ function paintHUD() {
   set('uni', hud.uni, hud.uni && hud.uni.p && hud.uni.label !== C.FULL_UNIFORM_CLASS && hud.uni.label !== 'No one in view');
   set('pose', hud.pose, hud.pose && C.POSE_FLAG_CLASSES.includes(hud.pose.label));
   set('snd', hud.snd, hud.snd && C.SOUND_FLAG_CLASSES.includes(hud.snd.label));
+  set('smile', hud.smile, hud.smile && hud.smile.label === 'Smiling face');
   const dp = document.getElementById('dpers'); if (dp) dp.style.opacity = demo.person ? '.95' : '.12';
 }
 

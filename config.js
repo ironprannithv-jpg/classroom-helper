@@ -18,7 +18,8 @@ window.APP_CONFIG = {
     uniform: 'models/uniform/', // Image project
     pose: 'models/pose/',       // Pose project
     sounds: 'models/sounds/',   // Already included: Background Noise, Talking, Laughing (giggles count as Laughing)
-    voices: 'models/voices/'    // Audio project: one class per student + "Many voices"
+    voices: 'models/voices/',   // Audio project: one class per student + "Many voices"
+    facecheck: 'models/face-check/' // Already included: face landmarks plus our smiling-face checker
   },
 
   // Class names exactly as typed in Teachable Machine
@@ -32,8 +33,13 @@ window.APP_CONFIG = {
   FACE_MIN: 0.80,
   UNIFORM_MIN: 0.75,
   POSE_MIN: 0.70, POSE_SECONDS: 3,
-  SOUND_MIN: 0.90, SOUND_SUPPORT: 0.30, // laughing: two answers in a row (about 1.5 s), one at least 0.90 sure, the other at least 0.30
-                                        // too many wrong laughing flags? raise SOUND_MIN to 0.95. Missing giggles? lower it to 0.85
+  // Laughing. The sound model answers about every half second. "Two answers in a row" covers about 1.5 seconds of sound.
+  SOUND_MIN_WITH_FACE: 0.80,   // a smiling face is seen: two answers in a row, one at least this sure (the other at least SOUND_SUPPORT)
+  SMILE_MIN: 0.95,             // one look at a face counts as smiling at this score or more (0 to 1). Strict, so a straight face is
+                               // almost never taken for a smile. Missing laughs with clear smiles? lower it to 0.90
+  SMILE_LOOKS: 2,              // smiling looks needed in the last 2 seconds
+  SOUND_MIN_ALONE: 0.98,       // no smiling face seen: two answers in a row, both at least this sure
+  SOUND_MIN: 0.90, SOUND_SUPPORT: 0.30, // used only when the face check is not running
   VOICE_MIN: 0.70,
   FLAG_COOLDOWN_SECONDS: 20,   // no second flag of the same kind within this time
 

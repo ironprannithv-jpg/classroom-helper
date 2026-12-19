@@ -24,6 +24,8 @@ For each of the five Teachable Machine projects: **Export Model > Tensorflow.js 
 
 If you name a class differently, change the same name in `config.js`. A missing model just switches that part off.
 
+The face check is already in `models/face-check/`. While the camera is on, it looks for smiling faces near the camera (up to about 1.5 metres away). It checks each face in two ways, by its expression scores and by a picture model we trained on 18,561 labelled face photos, and combines them. A laugh is flagged when the laughing sound and a smiling face come at the same moment. If no smiling face is seen, only a very clear laugh is flagged. Everything runs inside the browser: no picture or sound leaves the computer unless a flag saves its 20-second clip. Credits are in `models/face-check/CREDITS.txt`.
+
 The sound model is already in `models/sounds/`. We trained it on public recordings of laughs, giggles, talking, coughs and room sounds (credits in `models/sounds/CREDITS.txt`). Giggles and chuckles count as `Laughing`. To use your own Teachable Machine audio model instead, replace the three files. Add a `Shouting` class if you want shouting flagged too.
 
 ## 3. Put it online (GitHub Pages)
