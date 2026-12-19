@@ -17,7 +17,7 @@ window.APP_CONFIG = {
     faces: 'models/faces/',     // Image project: one class per student + "No one"
     uniform: 'models/uniform/', // Image project
     pose: 'models/pose/',       // Pose project
-    sounds: 'models/sounds/',   // Audio project
+    sounds: 'models/sounds/',   // Already included: Background Noise, Talking, Laughing (giggles count as Laughing)
     voices: 'models/voices/'    // Audio project: one class per student + "Many voices"
   },
 
@@ -32,7 +32,8 @@ window.APP_CONFIG = {
   FACE_MIN: 0.80,
   UNIFORM_MIN: 0.75,
   POSE_MIN: 0.70, POSE_SECONDS: 3,
-  SOUND_MIN: 0.75, SOUND_SECONDS: 2,
+  SOUND_MIN: 0.90, SOUND_SUPPORT: 0.30, // laughing: two answers in a row (about 1.5 s), one at least 0.90 sure, the other at least 0.30
+                                        // too many wrong laughing flags? raise SOUND_MIN to 0.95. Missing giggles? lower it to 0.85
   VOICE_MIN: 0.70,
   FLAG_COOLDOWN_SECONDS: 20,   // no second flag of the same kind within this time
 

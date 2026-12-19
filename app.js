@@ -3,6 +3,7 @@
 const C = window.APP_CONFIG || {};
 const DEMO = !!window.DEMO;
 const $ = s => document.querySelector(s);
+const capFirst = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const ds = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -44,28 +45,41 @@ const P = {
   trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
-  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
+  chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  chevL: '<path d="m15 18-6-6 6-6"/>',
+  chevR: '<path d="m9 18 6-6-6-6"/>',
+  ticks: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+  eyeoff: '<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
-const MARK = '<div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></div>';
-const GR = ['linear-gradient(135deg,#22d3ee,#6366f1)', 'linear-gradient(135deg,#f472b6,#8b5cf6)', 'linear-gradient(135deg,#34d399,#22d3ee)', 'linear-gradient(135deg,#fbbf24,#f43f5e)', 'linear-gradient(135deg,#a78bfa,#22d3ee)', 'linear-gradient(135deg,#fb923c,#f472b6)'];
+const GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>';
+const MARK = `<span class="appic">${GLYPH}</span>`;
+const PAL = [['#DBEAFE', '#1E40AF'], ['#DCFCE7', '#166534'], ['#FEF3C7', '#92400E'], ['#FFE4E6', '#9F1239'], ['#EDE9FE', '#5B21B6'], ['#CCFBF1', '#115E59'], ['#FFEDD5', '#9A3412'], ['#E0F2FE', '#075985']];
+const tint = id => { const [b, f] = PAL[hash(id) % PAL.length]; return `background:${b};color:${f}`; };
 const initials = n => String(n || '?').replace(/^(Mr|Mrs|Ms|Dr)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
-const av = (name, id, cls = '') => `<span class="av ${cls}" style="background:${GR[hash(id) % GR.length]}">${esc(initials(name))}</span>`;
+const av = (name, id, cls = '') => `<span class="av ${cls}" style="${tint(id)}">${esc(initials(name))}</span>`;
 
 /* ---------------- Setup check ---------------- */
 if (!DEMO && (!C.SUPABASE_URL || C.SUPABASE_URL.includes('YOUR-PROJECT'))) {
   $('#gate').innerHTML = `<section class="card login"><div class="brand" style="padding:0">${MARK}<div><b>Classroom Helper</b></div></div><h1 style="margin-top:24px;font-size:26px">Almost ready</h1><p class="mut">Open <b>config.js</b> and paste your Supabase Project URL and anon key, then reload this page.</p></section>`;
   return;
 }
-const db = DEMO ? window.DEMO_DB : window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+const db = DEMO ? window.DEMO_DB : window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {
+  auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }   // signed in only while this window is open
+});
+if (!DEMO) { try { for (const k of Object.keys(localStorage)) if (/^sb-.+-auth-token$/.test(k) || k === 'ch-accounts') localStorage.removeItem(k); } catch (e) {} }   // forget sign-ins kept by older versions
 
 /* ---------------- State ---------------- */
-const S = { me: null, tab: 'home', students: [], recs: [], sid: null, range: 'term', q: '', more: false, edit: null, msgs: [], period: null, leaving: null, err: '', anim: true };
+const S = { me: null, tab: 'home', students: [], recs: [], sid: null, range: 'term', q: '', more: false, edit: null, msgs: [], period: null, leaving: null, err: '', anim: true, booted: false, chat: null, chatQ: '', chatF: 'all', copied: new Set() };
 const M = {}, MS = {};
 const live = { on: false, status: '', rec: 0 };
 const att = { on: false, session: null, seen: new Set(), streak: { name: null, n: 0 } };
 const test = { on: false, since: 0, label: null, max: 0 };
-const sound = { since: 0, label: null, max: 0 };
+const sound = { prev: null };   // the sound model's previous answer
 const hud = { face: null, uni: null, pose: null, snd: null };
 const demo = { person: null, uni: 'Full uniform', pose: 'Writing', voice: null, t1: 0, t2: 0 };
 const lastFlag = {}, warned = {};
@@ -126,6 +140,62 @@ async function addRec(o) {
   return r.data;
 }
 
+/* ---------------- Saved on this device ---------------- */
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const roleLabel = m => m.admin || m.role === 'admin' ? 'App admin' : { class_teacher: 'Class teacher', teacher: (m.subject || 'Subject') + ' teacher', principal: 'Principal' }[m.role] || '';
+
+/* ---------------- Back button and pop-ups ---------------- */
+let modal = null;
+function pushModal(k) { modal = k; try { history.pushState({ m: k }, ''); } catch (e) {} }
+function hideModal(k) {
+  if (k === 'sheet') $('#sheet').classList.remove('on');
+  if (k === 'clip') closeClipNow();
+  if (k === 'story') closeStoryNow();
+  if (k === 'chat') { S.chat = null; draw(); }
+}
+function closeModal() {
+  if (!modal) return;
+  if (history.state && history.state.m === modal) history.back();   // the popstate below hides it
+  else { const k = modal; modal = null; hideModal(k); }
+}
+function goTab(t) {
+  if (modal === 'chat') { modal = null; S.chat = null; }
+  S.tab = t; S.edit = null; S.leaving = null; S.more = false; S.anim = true;
+  if (location.hash.slice(1) !== t) { try { history.pushState({ t }, '', '#' + t); } catch (e) {} }
+  draw(); scrollTo(0, 0);
+}
+addEventListener('popstate', () => {
+  if (modal) { const k = modal; modal = null; hideModal(k); return; }
+  if (!S.me) return;
+  const t = location.hash.slice(1) || tabsFor()[0][0];
+  if (VIEWS[t] && t !== S.tab) { S.tab = t; S.edit = null; S.leaving = null; S.more = false; S.anim = true; draw(); scrollTo(0, 0); }
+});
+function openSheet() {
+  $('#sheetBody').innerHTML = `<div class="grab"></div>
+    <div class="row1">${av(S.me.name, S.me.id)}<div><b>${esc(S.me.name)}</b><small>${esc(roleLabel(S.me))} · ${esc(C.CLASS_NAME || '')}</small></div></div>
+    <button data-switch="1">${ic('users')}Switch user</button>
+    <button class="out" data-out="1">${ic('out')}Sign out</button>
+    <p class="foot">Classroom Helper</p>`;
+  $('#sheet').classList.add('on');
+  pushModal('sheet');
+}
+
+/* ---------------- Keep the screen on while the camera runs ---------------- */
+let wake = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wake && navigator.wakeLock && document.visibilityState === 'visible') {
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; });
+    }
+    if (!on && wake) { const w = wake; wake = null; await w.release(); }
+  } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (live.on && document.visibilityState === 'visible') keepAwake(true); });
+
 /* ---------------- Sign in ---------------- */
 async function afterLogin() {
   const u = (await db.auth.getUser()).data.user;
@@ -136,30 +206,47 @@ async function afterLogin() {
   if (S.me.role === 'admin') { S.me.admin = true; S.me.role = 'class_teacher'; }   // app admin: same rights as the class teacher
   S.period = S.me.subject && C.SUBJECTS.includes(S.me.subject) ? S.me.subject : C.SUBJECTS[0];
   S.err = '';
+  if (!S.booted) { S.booted = true; const h = location.hash.slice(1); if (VIEWS[h]) S.tab = h; }   // opened from a saved link
   try { await loadAll(); } catch (e) { S.err = 'Could not load data: ' + e.message; }
   S.anim = true;
   draw();
 }
-function showLogin(err) {
-  S.me = null;
+const DEMO_PASS = 'demo123';
+const signInError = m => /invalid login credentials/i.test(m) ? 'Wrong email or password. Try again.' : /email not confirmed/i.test(m) ? 'This email is not confirmed yet. Open the confirmation email first.' : m;
+function showLogin(err, email) {
+  // nothing from the last person stays in memory
+  S.me = null; S.chat = null; S.students = []; S.recs = []; S.msgs = []; S.copied = new Set(); S.sid = null; S.q = ''; S.edit = null; S.leaving = null;
   $('#shell').hidden = true;
-  $('#gate').innerHTML = `<section class="card login"><div class="brand" style="padding:0">${MARK}<div><b>Classroom Helper</b><small>${esc(C.CLASS_NAME || '')}</small></div></div>
-    <h1 style="margin-top:26px;font-size:28px">Sign in</h1>
-    <p class="mut" style="margin:6px 0 0">${DEMO ? 'Demo mode: any email and password works.' : 'Teachers and the principal sign in with the account the class teacher made for them.'}</p>
-    <form id="login"><label>Email<input id="em" type="email" autocomplete="username" required></label>
-    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
-    <button class="b1">Sign in</button>${err ? `<p class="err">${esc(err)}</p>` : ''}</form></section>`;
+  const demoBox = DEMO ? `<div class="demoacc"><b>Demo accounts</b><small>Each person has their own login. Tap one to fill it in, then press Sign in. The password for all four is ${DEMO_PASS}.</small>
+    ${(window.DEMO_STAFF || []).map(a => `<button type="button" class="acc" data-fill="${esc(a.email)}">${av(a.name, a.id, 's')}<span><b>${esc(a.name)}</b><small>${esc(capFirst(a.label))} · ${esc(a.email)}</small></span></button>`).join('')}</div>` : '';
+  $('#gate').innerHTML = `<section class="card login">
+    <div class="brand" style="padding:0">${MARK}<div><b>Classroom Helper</b><small>${esc(C.CLASS_NAME || '')}</small></div></div>
+    <h1>Sign in</h1>
+    <p class="sub">Everyone signs in with their own account, on every computer and phone. Closing the app signs you out.</p>
+    <form id="login" novalidate>
+      <label>Email<input id="em" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(email || '')}"></label>
+      <label>Password<span class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" class="eye" data-a="showpw" aria-label="Show password" aria-pressed="false">${ic('eye')}</button></span></label>
+      ${err ? `<p class="err" role="alert">${ic('alert')}<span>${esc(err)}</span></p>` : ''}
+      <button class="b1" id="signin">Sign in</button>
+    </form>
+    ${demoBox || '<p class="sub" style="margin-top:16px">No account yet? Ask the class teacher to make one for you.</p>'}
+  </section>`;
   $('#login').addEventListener('submit', async e => {
     e.preventDefault();
-    const r = await db.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
-    if (r.error) return showLogin(r.error.message);
+    const em = $('#em').value.trim(), pw = $('#pw').value, btn = $('#signin');
+    if (!em || !pw) return showLogin('Enter your email and password.', em);
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    const r = await db.auth.signInWithPassword({ email: em, password: pw });
+    if (r.error) return showLogin(signInError(r.error.message), em);
     afterLogin();
   });
+  setTimeout(() => { const f = email ? $('#pw') : $('#em'); if (f && matchMedia('(pointer: fine)').matches) f.focus(); }, 60);
 }
 
 /* ---------------- Models ---------------- */
 async function loadAudio(p) {
-  const r = speechCommands.create('BROWSER_FFT', undefined, p + 'model.json', p + 'metadata.json');
+  const base = new URL(p, location.href).href;   // the sound library only accepts full http(s) addresses
+  const r = speechCommands.create('BROWSER_FFT', undefined, base + 'model.json', base + 'metadata.json');
   await r.ensureModelLoaded();
   return r;
 }
@@ -192,8 +279,8 @@ async function camOn() {
   if (DEMO) {
     demoModels();
     ['faces', 'uniform', 'pose', 'sounds', 'voices'].forEach(k => { MS[k] = 'ready'; });
-    live.on = true; live.status = 'Demo camera running';
-    hud.snd = { label: 'Quiet class', p: 0.9 };
+    live.on = true; live.status = 'Demo camera running'; keepAwake(true);
+    hud.snd = { label: 'Background Noise', p: 0.9 };
     timer = setInterval(tick, 400);
     draw();
     say('Demo camera on. Use the demo buttons to act out what the camera would see.');
@@ -205,7 +292,7 @@ async function camOn() {
   } catch (e) { live.status = ''; say('Camera or microphone blocked: ' + e.message, 'e'); return; }
   video.srcObject = stream;
   await video.play();
-  live.on = true; live.status = 'Loading models…'; draw();
+  live.on = true; live.status = 'Loading models…'; keepAwake(true); draw();
   await loadModels();
   startDashcam();
   await startListening();
@@ -225,7 +312,7 @@ async function camOff() {
   }
   demo.person = null; demo.pose = 'Writing';
   if (att.on) await endAtt();
-  live.on = false; test.on = false; live.status = '';
+  live.on = false; test.on = false; live.status = ''; keepAwake(false);
   hud.face = hud.uni = hud.pose = hud.snd = null;
   draw();
 }
@@ -255,17 +342,28 @@ function captureClip() {
 /* ---------------- Listening: sounds and voices ---------------- */
 const LISTEN = { probabilityThreshold: 0, invokeCallbackOnNoiseAndUnknown: true, overlapFactor: 0.5, includeSpectrogram: false };
 async function startListening() {
+  sound.prev = null;
   if (M.sounds) {
     const labels = M.sounds.wordLabels();
     await M.sounds.listen(async r => {
-      let bi = 0; r.scores.forEach((s, i) => { if (s > r.scores[bi]) bi = i; });
-      const lab = labels[bi], sc = r.scores[bi];
-      hud.snd = { label: lab, p: sc }; paintHUD();
-      if (C.SOUND_FLAG_CLASSES.includes(lab) && sc >= C.SOUND_MIN) {
-        if (!sound.since || sound.label !== lab) { sound.since = Date.now(); sound.label = lab; sound.max = sc; }
-        sound.max = Math.max(sound.max, sc);
-        if (Date.now() - sound.since >= C.SOUND_SECONDS * 1000) { sound.since = 0; raiseFlag(lab, sound.max, 'sound'); }
-      } else sound.since = 0;
+      const sc = Array.from(r.scores);
+      let bi = 0; sc.forEach((s, i) => { if (s > sc[bi]) bi = i; });
+      hud.snd = { label: labels[bi], p: sc[bi] }; paintHUD();
+      // A new answer comes about every half second, each about the last 1 second of sound.
+      // Flag when two answers in a row point to laughing: one very sure (SOUND_MIN), the other at least a little (SOUND_SUPPORT).
+      // Two answers in a row catch short giggles but skip most single coughs and bangs.
+      const prev = sound.prev; sound.prev = { sc, bi };
+      if (!prev) return;
+      for (const lab of C.SOUND_FLAG_CLASSES) {
+        const i = labels.indexOf(lab);
+        if (i < 0) continue;
+        const now = sc[i], before = prev.sc[i];
+        if ((bi === i && now >= C.SOUND_MIN && before >= C.SOUND_SUPPORT) || (prev.bi === i && before >= C.SOUND_MIN && now >= C.SOUND_SUPPORT)) {
+          sound.prev = null;
+          raiseFlag(lab, Math.max(now, before), 'sound');
+          break;
+        }
+      }
     }, LISTEN);
   }
   if (M.voices) {
@@ -379,7 +477,8 @@ async function raiseFlag(label, prob, kind) {
   if (DEMO) path = 'demo';
   else if (blob) {
     path = `${day}/${now}-${kind}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`;
-    const up = await db.storage.from('clips').upload(path, blob, { contentType: blob.type });
+    let up;
+    try { up = await db.storage.from('clips').upload(path, blob, { contentType: blob.type }); } catch (e) { up = { error: e }; }
     if (up.error) { say('Clip not saved: ' + up.error.message, 'e'); path = null; }
   }
   await addRec({ day, time: t, period: S.period, student_id: sid, type: 'flag', result: label, confidence: Math.round(prob * 100), clip_path: path, status: 'Pending', voice_guess: guess?.id ?? null, voice_conf: guess?.conf ?? null });
@@ -408,17 +507,17 @@ function sim(kind) {
     demo.voice = Math.random() < 0.8 ? rnd(pool) : null;
     hud.snd = { label: 'Laughing', p: 0.87 }; paintHUD();
     raiseFlag('Laughing', 0.87, 'sound');
-    setTimeout(() => { hud.snd = { label: 'Quiet class', p: 0.9 }; paintHUD(); }, 2500);
+    setTimeout(() => { hud.snd = { label: 'Background Noise', p: 0.9 }; paintHUD(); }, 2500);
   }
 }
 
 /* ---------------- Charts ---------------- */
 let gid = 0;
-function ring(p, color = '#22d3ee', size = 64, txt) {
+function ring(p, color = '#1F5FE0', size = 64, txt) {
   const r = size / 2 - 6, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p ?? 0)), h = size / 2;
-  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="rgba(130,160,255,.12)" stroke-width="7"/>${p == null ? '' : `<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${h} ${h})" style="filter:drop-shadow(0 0 6px ${color}66)"/>`}<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central">${txt ?? (p == null ? '–' : Math.round(v) + '%')}</text></svg>`;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="#EEF1F5" stroke-width="7"/>${p == null ? '' : `<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${h} ${h})"/>`}<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central">${txt ?? (p == null ? '–' : Math.round(v) + '%')}</text></svg>`;
 }
-function spark(vals, color = '#22d3ee') {
+function spark(vals, color = '#1F5FE0') {
   if (vals.length < 2) return '';
   const W = 120, H = 40, mn = Math.min(...vals), mx = Math.max(...vals);
   const x = i => i * W / (vals.length - 1), y = v => H - 5 - (H - 10) * ((v - mn) / ((mx - mn) || 1));
@@ -434,7 +533,7 @@ function lineChart(series, labels, o = {}) {
   const f = v => v.toFixed(1);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || 'Line chart')}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${series[0].color}" stop-opacity=".32"/><stop offset="1" stop-color="${series[0].color}" stop-opacity="0"/></linearGradient></defs>`;
   for (let k = 0; k <= 4; k++) { const v = min + (max - min) * k / 4; s += `<line class="gl" x1="${L}" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}"/><text class="ax" x="${L - 8}" y="${f(y(v) + 4)}" text-anchor="end">${Math.round(v)}${o.unit || ''}</text>`; }
-  if (o.threshold != null && o.threshold >= min && o.threshold <= max) s += `<line x1="${L}" x2="${W - R}" y1="${f(y(o.threshold))}" y2="${f(y(o.threshold))}" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="6 5" opacity=".75"/>`;
+  if (o.threshold != null && o.threshold >= min && o.threshold <= max) s += `<line x1="${L}" x2="${W - R}" y1="${f(y(o.threshold))}" y2="${f(y(o.threshold))}" stroke="#E5484D" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/>`;
   const step = Math.ceil(n / 7);
   labels.forEach((l, i) => { const lastI = i === n - 1; if ((i % step === 0 && n - 1 - i >= step) || lastI) s += `<text class="ax" x="${f(x(i))}" y="${H - 8}" text-anchor="${n > 1 && lastI ? 'end' : n > 1 && i === 0 ? 'start' : 'middle'}">${esc(l)}</text>`; });
   series.forEach((se, k) => {
@@ -449,19 +548,19 @@ function lineChart(series, labels, o = {}) {
     if (d) s += `<path class="${se.dash ? 'ln2' : 'ln'}" d="${d}" stroke="${se.color}" style="--len:${Math.ceil(len) + 2}"/>`;
     segs.forEach(sg => sg.forEach(p => { s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="9" fill="transparent"><title>${esc(labels[p[3]])}: ${esc(se.name)} ${Math.round(p[2])}${o.unit || ''}</title></circle>`; if (sg.length === 1) s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="3.5" fill="${se.color}"/>`; }));
     const lastSeg = segs[segs.length - 1];
-    if (lastSeg && !se.dash) { const lp = lastSeg[lastSeg.length - 1]; s += `<circle cx="${f(lp[0])}" cy="${f(lp[1])}" r="5" fill="${se.color}" stroke="#060a17" stroke-width="2.5"/>`; }
+    if (lastSeg && !se.dash) { const lp = lastSeg[lastSeg.length - 1]; s += `<circle cx="${f(lp[0])}" cy="${f(lp[1])}" r="5" fill="${se.color}" stroke="#ffffff" stroke-width="2.5"/>`; }
   });
   s += '</svg>';
-  const items = (series.length > 1 ? series.map(se => `<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`) : []).concat(o.threshold != null ? [`<span><i style="background:#f43f5e"></i>${o.threshold}${o.unit || ''} limit</span>`] : []);
+  const items = (series.length > 1 ? series.map(se => `<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`) : []).concat(o.threshold != null ? [`<span><i style="background:#E5484D"></i>${o.threshold}${o.unit || ''} limit</span>`] : []);
   return `<div class="chart">${s}</div>${items.length ? `<div class="legend">${items.join('')}</div>` : ''}`;
 }
 function donut(parts, center) {
   const tot = parts.reduce((a, p) => a + p.v, 0), r = 56, c = 2 * Math.PI * r;
   if (!tot) return '<div class="empty">Nothing to show in this range.</div>';
-  let off = 0, s = `<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="${esc(center)}"><circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(130,160,255,.1)" stroke-width="18"/>`;
+  let off = 0, s = `<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="${esc(center)}"><circle cx="75" cy="75" r="${r}" fill="none" stroke="#EEF1F5" stroke-width="18"/>`;
   for (const p of parts) { const L = c * p.v / tot; s += `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${p.color}" stroke-width="18" stroke-dasharray="${L.toFixed(1)} ${(c - L).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 75 75)"><title>${esc(p.label)}: ${p.v}</title></circle>`; off += L; }
-  s += `<text x="75" y="72" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="28" fill="#e9eeff">${tot}</text><text x="75" y="94" text-anchor="middle" font-size="11" fill="#8d99c4">${esc(center)}</text></svg>`;
-  return `<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${s}<div class="legend" style="flex-direction:column;gap:10px;margin:0">${parts.map(p => `<span><i style="background:${p.color}"></i>${esc(p.label)} · <b class="mono" style="color:var(--ink)">${p.v}</b></span>`).join('')}</div></div>`;
+  s += `<text x="75" y="73" text-anchor="middle" font-weight="700" font-size="28" fill="#101828">${tot}</text><text x="75" y="94" text-anchor="middle" font-size="12" fill="#667085">${esc(center)}</text></svg>`;
+  return `<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${s}<div class="legend" style="flex-direction:column;gap:10px;margin:0">${parts.map(p => `<span><i style="background:${p.color}"></i>${esc(p.label)} · <b style="color:var(--ink)">${p.v}</b></span>`).join('')}</div></div>`;
 }
 const hbars = (rows, max, unit = '') => rows.length ? `<div class="hbars">${rows.map(([l, v, col]) => `<div class="hbar"><span>${esc(l)}</span><div class="tr"><i style="width:${max ? Math.max(2, 100 * v / max) : 2}%;${col ? 'background:' + col : ''}"></i></div><em>${v}${unit}</em></div>`).join('')}</div>` : '<div class="empty">Nothing to show in this range.</div>';
 function heat(from, to, statusOf) {
@@ -503,45 +602,165 @@ function computeAlerts() {
 const alertHtml = a => `<div class="alert ${a.sev === 'w' ? 'w' : ''}">${ic(a.icon)}<div style="flex:1"><b>${esc(a.s.name)}</b>: ${esc(a.t)}<div class="sub" style="margin:2px 0 0">${esc(a.d)}</div></div><button class="sm" data-sid="${a.s.id}" data-go="history">History</button></div>`;
 
 /* ---------------- Overview ---------------- */
-function vHome() {
-  const n = S.students.length, t = today();
+function dayInfo() {   // the latest school day with attendance (today, or the last school day)
+  const t = today();
   const attDays = [...new Set(S.recs.filter(x => x.type === 'attendance').map(x => x.day))].sort();
   const dayK = attDays.includes(t) ? t : attDays[attDays.length - 1] || null;
-  const dayLbl = !dayK ? 'No attendance yet' : dayK === t ? 'Today' : 'Last school day, ' + nice(dayK);
+  return { t, attDays, dayK, label: !dayK ? 'No attendance yet' : dayK === t ? 'Today' : 'Last school day, ' + nice(dayK) };
+}
+function dayCounts(dayK) {
   const dAtt = dayK ? S.recs.filter(x => x.day === dayK && x.type === 'attendance') : [];
   const sess = dAtt.some(x => x.session === 'Afternoon') ? 'Afternoon' : 'Morning';
   const cur = dAtt.filter(x => x.session === sess);
-  const present = cur.filter(x => x.result !== 'Absent').length, late = cur.filter(x => x.result === 'Late').length, absent = cur.filter(x => x.result === 'Absent').length;
   const dUni = dayK ? S.recs.filter(x => x.day === dayK && x.type === 'uniform' && x.result !== 'Not sure') : [];
-  const uOk = dUni.filter(x => x.result === C.FULL_UNIFORM_CLASS).length, uPct = dUni.length ? Math.round(100 * uOk / dUni.length) : null;
+  const uOk = dUni.filter(x => x.result === C.FULL_UNIFORM_CLASS).length;
+  return { sess, cur, present: cur.filter(x => x.result !== 'Absent').length, late: cur.filter(x => x.result === 'Late').length, absent: cur.filter(x => x.result === 'Absent').length, dUni, uOk, uPct: dUni.length ? Math.round(100 * uOk / dUni.length) : null };
+}
+const rail = (title, inner, more = '') => inner ? `<section class="rowx"><div class="rh"><h2>${title}</h2>${more}</div><div class="railwrap"><button class="ra l" data-scroll="-1" aria-label="Scroll left">${ic('chevL')}</button><div class="rail">${inner}</div><button class="ra r" data-scroll="1" aria-label="Scroll right">${ic('chevR')}</button></div></section>` : '';
+function vHome() {
+  const n = S.students.length, { attDays, dayK, label: dayLbl } = dayInfo();
+  const { sess, cur, present, late, absent, uPct } = dayCounts(dayK);
   const tp = pct(S.recs.filter(x => x.day >= C.TERM_START));
   const days = attDays.slice(-30);
   const trend = days.map(d => pct(S.recs.filter(x => x.day === d)));
   const avg = a => a.length ? a.reduce((p, v) => p + v, 0) / a.length : 0;
   const delta = Math.round(avg(trend.slice(-10)) - avg(trend.slice(-20, -10)));
-  const pend = S.recs.filter(x => x.type === 'flag' && x.status === 'Pending').length;
-  const wkC = S.recs.filter(x => x.type === 'flag' && x.status === 'Correct' && x.day >= monday(t)).length;
+  const pendList = S.recs.filter(x => x.type === 'flag' && x.status === 'Pending').sort(order), pend = pendList.length;
+  const wkC = S.recs.filter(x => x.type === 'flag' && x.status === 'Correct' && x.day >= monday(today())).length;
   const lo = trend.length ? Math.max(0, Math.floor((Math.min(...trend, C.ALERT_ATTENDANCE_BELOW) - 10) / 10) * 10) : 0;
   const A = computeAlerts();
   const recent = S.recs.slice().sort(order).slice(0, 7);
-  return `
-  <div class="g g4">
-    ${kpi('users', dayK === t ? 'Present today' : 'Present, ' + (dayK ? nice(dayK) : '–'), num(present) + `<small> / ${n}</small>`, cur.length ? `${late} late · ${absent} absent · ${sess.toLowerCase()}` : 'Attendance not taken yet', ring(n && cur.length ? 100 * present / n : null, '#22d3ee'))}
-    ${kpi('chart', 'Attendance this term', num(tp, '%'), trend.length > 10 ? `<b class="${delta < 0 ? 'dn' : ''}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}%</b> on the 10 days before` : 'Builds up as days are recorded', spark(trend.slice(-20)))}
-    ${kpi('shirt', 'In full uniform', num(uPct, '%'), dUni.length ? `${uOk} of ${dUni.length} checks · ${dayLbl.toLowerCase()}` : 'No uniform checks yet', ring(uPct, '#34d399'))}
-    ${kpi('flag', 'Flags to review', num(pend), `${wkC} confirmed this week`, `<button class="sm ${pend ? 'b3' : ''}" data-go="review">Review</button>`)}
-  </div>
-  <div class="g g21" style="margin-top:18px">
+  const term = S.recs.filter(x => x.day >= C.TERM_START);
+  const top = S.students.map(s => { const m = term.filter(x => x.student_id === s.id && x.type === 'attendance'); return { s, p: m.length ? pct(m) : null }; })
+    .filter(x => x.p != null).sort((a, b) => b.p - a.p).slice(0, 10);
+  const pp = n && cur.length ? Math.round(100 * present / n) : null;
+  const heroT = !n ? 'Add your students to begin' : cur.length ? `${present} of ${n} present` : 'Attendance not taken yet';
+  const bits = [cur.length ? `${late} late · ${absent} absent · ${sess.toLowerCase()}` : null, uPct != null ? `${uPct}% in full uniform` : null, pend ? `${pend} flag${pend > 1 ? 's' : ''} waiting for review` : 'No flags waiting'].filter(Boolean).join(' · ');
+  const first_ = S.me.role === 'principal' ? `<button class="b1" data-go="history">${ic('chart')}Student history</button>`
+    : !n && S.me.role === 'class_teacher' ? `<button class="b1" data-go="students">${ic('plus')}Add students</button>`
+    : `<button class="b1" data-go="class">${ic('play')}Start class</button>`;
+  const onTime = present - late, unseen = Math.max(0, n - cur.length);
+  const parts_ = [['ok', onTime, 'on time'], ['w', late, 'late'], ['f', absent, 'absent'], ['', unseen, 'not seen']];
+  const hero = `<section class="card today">
+    <div class="tmain">
+      <p class="eyebrow">${esc(dayLbl)} · ${esc(C.CLASS_NAME || '')}</p>
+      <h2>${esc(heroT)}</h2>
+      ${n && cur.length ? `<div class="stackbar" role="img" aria-label="${parts_.map(p => p[1] + ' ' + p[2]).join(', ')}">${parts_.filter(p => p[1] > 0).map(p => `<i class="${p[0] || 'n'}" style="flex:${p[1]}"></i>`).join('')}</div>
+        <div class="legend2">${parts_.filter(p => p[1] > 0 || p[0] !== '').map(p => `<span><i class="${p[0] || 'n'}"></i>${p[1]} ${p[2]}</span>`).join('')}</div>`
+        : `<p class="sub" style="margin:0">${n ? 'Turn on the camera in Classroom and start attendance.' : 'The class teacher adds students in Students.'}</p>`}
+      <div class="acts">${first_}<button data-go="review">${ic('flag')}Review flags${pend ? ` (${pend})` : ''}</button></div>
+    </div>
+    <div class="tstats">
+      <div><small>Attendance</small><b>${tp}%</b><em class="${trend.length > 10 ? (delta < 0 ? 'dn' : 'up') : ''}">${trend.length > 10 ? `This term · ${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}% on the 10 days before` : 'This term, since ' + nice(C.TERM_START)}</em></div>
+      <div><small>Full uniform</small><b>${uPct == null ? '–' : uPct + '%'}</b><em>${uPct == null ? 'No checks yet' : esc(dayLbl)}</em></div>
+      <div><small>To review</small><b>${pend}</b><em>${wkC} confirmed this week</em></div>
+    </div>
+  </section>`;
+  const attn = A.map(a => `<button class="pcard" data-chat="${a.s.id}" data-go="alerts"><span class="pimg" style="${tint(a.s.id)}">${esc(initials(a.s.name))}<i class="sev ${a.sev}">${ic(a.icon)}</i></span><span class="pbody"><b>${esc(a.s.name)}</b><small class="${a.sev}">${esc(capFirst(a.t))}</small></span></button>`).join('');
+  const flags = pendList.map(x => `<button class="wcard" ${x.clip_path ? `data-clip="${x.id}"` : 'data-go="review"'}><span class="wimg ${isSound(x) ? 'snd' : 'eye'}"><span class="glyph">${ic(isSound(x) ? 'mic' : 'eye')}</span><span class="cf">AI ${x.confidence}%</span>${x.clip_path ? `<span class="play">${ic('play')}</span>` : ''}</span><span class="wbody"><b>${esc(x.result)}</b><small>${esc(whoFull(x))} · ${esc(x.period || '')} · ${nice(x.day)} ${hm(x.time)}</small></span></button>`).join('');
+  const tops = top.map((x, i) => `<button class="tcard" data-sid="${x.s.id}" data-go="history" aria-label="Number ${i + 1}, ${esc(x.s.name)}, ${x.p}%"><span class="rk">${i + 1}</span><span class="timg" style="${tint(x.s.id)}"><span>${esc(initials(x.s.name))}</span><em>${x.p}%</em><small>${esc(first(x.s.id))}</small></span></button>`).join('');
+  const reg = S.students.map(s => { const a = cur.find(x => x.student_id === s.id); const k = a ? (a.result === 'Present' ? 'ok' : a.result === 'Late' ? 'w' : 'f') : ''; return `<button class="rcard" data-sid="${s.id}" data-go="history">${av(s.name, s.id)}<b>${esc(first(s.id))}</b><span class="chip ${k}">${a ? esc(a.result) : 'Not seen'}</span><small>${a && a.result !== 'Absent' ? 'Arrived ' + hm(a.time) : 'Roll ' + esc(s.roll_no || '–')}</small></button>`; }).join('');
+  return `${storiesRow(dayK)}${hero}
+  ${rail('Needs attention', attn, '<button class="more" data-go="alerts">See all</button>')}
+  ${rail('Flags to review', flags, '<button class="more" data-go="review">See all</button>')}
+  ${rail(top.length >= 10 ? 'Top 10 attendance this term' : 'Top attendance this term', tops)}
+  ${rail('Register · ' + esc(dayLbl), reg)}
+  <div class="g g21" style="margin-top:26px">
     <div class="card"><div class="hd"><div><h2>${ic('chart')}Class attendance</h2><p class="sub">Last ${days.length} school days · the dashed line is the ${C.ALERT_ATTENDANCE_BELOW}% limit</p></div><span class="chip c">${tp}% this term</span></div>
-      ${lineChart([{ name: 'Class', vals: trend, color: '#22d3ee' }], days.map(nice), { threshold: C.ALERT_ATTENDANCE_BELOW, unit: '%', min: lo, label: 'Class attendance by day' })}
+      ${lineChart([{ name: 'Class', vals: trend, color: '#1F5FE0' }], days.map(nice), { threshold: C.ALERT_ATTENDANCE_BELOW, unit: '%', min: lo, label: 'Class attendance by day' })}
       ${trend.length ? `<div class="minis"><div><small>Average</small><b>${Math.round(avg(trend))}%</b></div><div><small>Best day</small><b>${Math.max(...trend)}%</b></div><div><small>Lowest day</small><b>${Math.min(...trend)}%</b></div><div><small>Days below ${C.ALERT_ATTENDANCE_BELOW}%</small><b>${trend.filter(v => v < C.ALERT_ATTENDANCE_BELOW).length}</b></div></div>` : ''}</div>
-    <div class="card"><div class="hd"><div><h2>${ic('users')}Register</h2><p class="sub">${esc(dayLbl)}${cur.length ? ' · ' + sess : ''}</p></div>${S.me.role !== 'principal' ? `<button class="sm" data-go="class">${ic('cam')}Classroom</button>` : ''}</div>
-      <ul class="list">${S.students.map(s => { const a = cur.find(x => x.student_id === s.id); return `<li>${av(s.name, s.id)}<div class="t"><b>${esc(s.name)}</b><small>Roll ${esc(s.roll_no || '–')}${a && a.result !== 'Absent' ? ' · arrived ' + hm(a.time) : ''}</small></div>${a ? `<span class="chip ${a.result === 'Present' ? 'ok' : a.result === 'Late' ? 'w' : 'f'}">${esc(a.result)}</span>` : '<span class="chip">Not seen</span>'}</li>`; }).join('') || '<li class="empty">No students yet.</li>'}</ul></div>
-  </div>
-  <div class="g g2" style="margin-top:18px">
     <div class="card"><div class="hd"><h2>${ic('clock')}Recent activity</h2></div><ul class="list">${recent.map(recItem).join('') || '<li class="empty">Nothing recorded yet.</li>'}</ul></div>
-    <div class="card"><div class="hd"><h2>${ic('bell')}Alerts</h2><button class="sm" data-go="alerts">See all</button></div>${A.slice(0, 4).map(alertHtml).join('') || '<div class="empty">No alerts. Everyone is within the limits.</div>'}</div>
   </div>`;
+}
+
+/* ---------------- Stories ---------------- */
+const SDUR = 4500;
+const ST = { order: [], i: 0, j: 0, p: null, timer: null, t0: 0, left: 0, down: 0 };
+const storySeen = () => { try { return new Set(JSON.parse(store.get('ch-seen-' + today()) || '[]')); } catch (e) { return new Set(); } };
+function markSeen(id) { const s = storySeen(); if (!s.has(String(id))) { s.add(String(id)); store.set('ch-seen-' + today(), JSON.stringify([...s])); } }
+function storiesRow(dayK) {
+  if (!S.students.length) return '';
+  const seen = storySeen();
+  const fresh = id => dayK && S.recs.some(x => x.day === dayK && x.student_id === id);
+  return `<div class="stories" aria-label="Stories for ${esc(dayK ? nice(dayK) : 'today')}">
+    <button class="story ${seen.has('class') ? 'seen' : ''}" data-story="class"><span class="rg"><span class="av cls">${GLYPH}</span></span><span class="nm">${esc(C.CLASS_NAME || 'Class')}</span></button>
+    ${S.students.map(s => `<button class="story ${seen.has(String(s.id)) || !fresh(s.id) ? 'seen' : ''}" data-story="${s.id}"><span class="rg">${av(s.name, s.id)}</span><span class="nm">${esc(first(s.id))}</span></button>`).join('')}</div>`;
+}
+const FLAGWORD = { Pending: 'waiting for review', Correct: 'confirmed by a teacher', Wrong: 'marked wrong' };
+function storySlides(id) {
+  const { dayK } = dayInfo(), when = !dayK || dayK === today() ? 'Today' : nice(dayK);
+  const tp = pct(S.recs.filter(x => x.day >= C.TERM_START));
+  if (id === 'class') {
+    const n = S.students.length, k = dayCounts(dayK);
+    const pend = S.recs.filter(x => x.type === 'flag' && x.status === 'Pending').length;
+    return { id: 'class', name: C.CLASS_NAME || 'Class', when, slides: [
+      { bg: 'g1', icon: 'users', tag: 'Attendance', big: k.cur.length ? `${k.present} of ${n}` : 'Not taken', txt: k.cur.length ? `present · ${k.late} late · ${k.absent} absent` : 'Attendance has not been taken yet.' },
+      { bg: 'g2', icon: 'shirt', tag: 'Uniform', big: k.uPct == null ? 'No checks' : k.uPct + '%', txt: k.uPct == null ? 'Uniform is checked during attendance.' : `${k.uOk} of ${k.dUni.length} checks in full uniform` },
+      { bg: pend ? 'g4' : 'g3', icon: 'flag', tag: 'Flags', big: pend ? String(pend) : 'None', txt: pend ? `flag${pend > 1 ? 's' : ''} waiting for a teacher to review` : 'No flags waiting for review.', go: pend ? ['review', 'Review now'] : null },
+      { bg: 'g5', icon: 'chart', tag: 'This term', big: tp + '%', txt: 'class attendance since ' + nice(C.TERM_START) }
+    ] };
+  }
+  const s = S.students.find(x => x.id === id); if (!s) return null;
+  const mine = dayK ? S.recs.filter(x => x.day === dayK && x.student_id === id) : [];
+  const a = mine.filter(x => x.type === 'attendance').sort(order)[0];
+  const u = mine.filter(x => x.type === 'uniform').sort(order)[0];
+  const f = mine.filter(x => x.type === 'flag').sort(order);
+  const tm = S.recs.filter(x => x.day >= C.TERM_START && x.student_id === id);
+  const sp = tm.some(x => x.type === 'attendance') ? pct(tm) : null;
+  return { id: s.id, name: s.name, when, slides: [
+    a ? { bg: a.result === 'Present' ? 'g3' : a.result === 'Late' ? 'g6' : 'g4', icon: a.result === 'Absent' ? 'x' : a.result === 'Late' ? 'clock' : 'check', tag: 'Attendance', big: a.result, txt: a.result === 'Absent' ? `Marked absent · ${a.session.toLowerCase()}` : `Arrived at ${hm(a.time)} · ${a.session.toLowerCase()}` }
+      : { bg: 'g0', icon: 'scan', tag: 'Attendance', big: 'Not seen', txt: dayK ? 'No attendance record for this day.' : 'Attendance has not been taken yet.' },
+    u ? { bg: u.result === C.FULL_UNIFORM_CLASS ? 'g2' : u.result === 'Not sure' ? 'g0' : 'g6', icon: 'shirt', tag: 'Uniform', big: u.result, txt: u.result === C.FULL_UNIFORM_CLASS ? 'Checked at attendance' : u.result === 'Not sure' ? 'The camera could not tell' : 'Noticed at attendance' }
+      : { bg: 'g0', icon: 'shirt', tag: 'Uniform', big: 'Not checked', txt: 'No uniform check for this day.' },
+    f.length ? { bg: 'g4', icon: 'flag', tag: 'Flags', big: f.length === 1 ? f[0].result : f.length + ' flags', txt: f.slice(0, 3).map(x => `${x.result} at ${hm(x.time)}, ${FLAGWORD[x.status] || x.status}`).join('\n'), go: f.some(x => x.status === 'Pending') ? ['review', 'Review now'] : null }
+      : { bg: 'g3', icon: 'check', tag: 'Flags', big: 'No flags', txt: 'Nothing was flagged for this day.' },
+    { bg: 'g5', icon: 'chart', tag: 'This term', big: sp == null ? '–' : sp + '%', txt: `attendance · class average ${tp}%`, go: ['history', 'See full history', s.id] }
+  ] };
+}
+function openStory(id) {
+  ST.order = ['class', ...S.students.map(s => s.id)];
+  ST.i = Math.max(0, ST.order.findIndex(k => String(k) === String(id)));
+  ST.j = 0;
+  $('#story').classList.add('on');
+  pushModal('story');
+  renderStory();
+}
+function renderStory() {
+  clearTimeout(ST.timer); ST.timer = null;
+  const p = storySlides(ST.order[ST.i]);
+  if (!p) return closeModal();
+  ST.p = p; markSeen(p.id);
+  const sl = p.slides[ST.j];
+  $('#storyFrame').innerHTML = `<div class="sbg s${sl.bg}"></div>
+    <div class="bars">${p.slides.map((_, k) => `<i class="${k < ST.j ? 'done' : k === ST.j ? 'now' : ''}"><b style="animation-duration:${SDUR}ms"></b></i>`).join('')}</div>
+    <div class="shead">${p.id === 'class' ? `<span class="av cls">${GLYPH}</span>` : av(p.name, p.id)}<b>${esc(p.name)}</b><small>${esc(p.when)}</small><button class="x" data-a="storyx" aria-label="Close">${ic('x')}</button></div>
+    <div class="slide" aria-live="polite"><span class="tagx">${esc(sl.tag)}</span><span class="ico">${ic(sl.icon)}</span><span class="big">${esc(sl.big)}</span><p>${esc(sl.txt).replace(/\n/g, '<br>')}</p></div>
+    <div class="tap l" data-tap="-1"></div><div class="tap r" data-tap="1"></div>
+    ${sl.go ? `<div class="sfoot"><button data-sgo="${sl.go[0]}" ${sl.go[2] ? `data-sid="${sl.go[2]}"` : ''}>${esc(sl.go[1])}${ic('chevR')}</button></div>` : ''}`;
+  ST.left = SDUR; ST.t0 = performance.now();
+  ST.timer = setTimeout(() => storyStep(1), SDUR);
+}
+function storyPause() {
+  if (!ST.timer) return;
+  clearTimeout(ST.timer); ST.timer = null; ST.left -= performance.now() - ST.t0;
+  const b = $('#storyFrame .bars i.now b'); if (b) b.style.animationPlayState = 'paused';
+}
+function storyResume() {
+  if (ST.timer || !ST.p) return;
+  const b = $('#storyFrame .bars i.now b'); if (b) b.style.animationPlayState = 'running';
+  ST.t0 = performance.now(); ST.timer = setTimeout(() => storyStep(1), Math.max(0, ST.left));
+}
+function storyStep(dir) {
+  if (!ST.p) return;
+  ST.j += dir;
+  if (ST.j >= ST.p.slides.length) { ST.i++; ST.j = 0; if (ST.i >= ST.order.length) return closeModal(); }
+  if (ST.j < 0) { if (ST.i === 0) ST.j = 0; else { ST.i--; const q = storySlides(ST.order[ST.i]); ST.j = q ? q.slides.length - 1 : 0; } }
+  renderStory();
+}
+function closeStoryNow() {
+  clearTimeout(ST.timer); ST.timer = null; ST.p = null;
+  $('#story').classList.remove('on'); $('#storyFrame').innerHTML = '';
+  if (S.me && S.tab === 'home') draw();
 }
 
 /* ---------------- Classroom ---------------- */
@@ -563,10 +782,13 @@ function vClass() {
     </div>
     <div class="g" style="align-content:start">
       <div class="card"><h2>${ic('power')}Controls</h2>
-        <div class="ctrl" style="margin-top:14px">
-          <button class="b1" data-a="cam">${ic(live.on ? 'power' : 'cam')}${live.on ? 'Turn off camera' : 'Turn on camera'}</button>
-          <button data-a="att" ${!live.on || !M.faces ? 'disabled' : ''}>${ic('scan')}${att.on ? 'End attendance' : 'Start attendance'}<span class="k">${att.on ? att.seen.size + ' / ' + S.students.length : ''}</span></button>
-          <button class="${test.on ? 'b3' : ''}" data-a="test" ${!live.on || !M.pose ? 'disabled' : ''}>${ic('eye')}${test.on ? 'Test finished' : 'Test in progress'}</button>
+        <div class="shut">
+          <button class="shutter ${live.on ? 'on' : ''}" data-a="cam" aria-label="${live.on ? 'Turn off camera' : 'Turn on camera'}"><i></i></button>
+          <div><b>${live.on ? 'Camera on' : 'Camera off'}</b><small>${live.on ? 'Tap the red button to stop' : 'Tap the button to turn on the camera'}</small></div>
+        </div>
+        <div class="modes">
+          <button class="mode ${att.on ? 'on' : ''}" data-a="att" ${!live.on || !M.faces ? 'disabled' : ''}>${ic('scan')}<span>${att.on ? 'End attendance' : 'Start attendance'}</span>${att.on ? `<em>${att.seen.size}/${S.students.length}</em>` : ''}</button>
+          <button class="mode ${test.on ? 'on t' : ''}" data-a="test" ${!live.on || !M.pose ? 'disabled' : ''}>${ic('eye')}<span>${test.on ? 'Test finished' : 'Test in progress'}</span></button>
         </div>
         ${DEMO && live.on ? `<div class="sim" style="margin-top:14px"><p>Demo: these buttons act out what the camera and microphone would notice.</p>
           <button class="sm" data-sim="face" ${!att.on ? 'disabled' : ''}>${ic('scan')}A student walks up to the camera</button>
@@ -574,7 +796,7 @@ function vClass() {
           <button class="sm" data-sim="laugh">${ic('mic')}Someone laughs loudly</button></div>` : ''}
         <h3 style="font-size:14px;margin:18px 0 10px">Models</h3>
         <div class="models">${Object.keys(names).map(k => `<div class="model ${mcls(MS[k])}"><i></i>${names[k]}<span class="mut" style="margin-left:auto;font-size:11px">${esc(MS[k] || 'off')}</span></div>`).join('')}</div>
-        <p class="sub" style="margin-top:12px">Laughing and shouting are listened for whenever the camera is on.</p>
+        <p class="sub" style="margin-top:12px">Laughing and giggling are listened for whenever the camera is on.</p>
       </div>
       <div class="card"><div class="hd"><h2>${ic('clock')}Saved today</h2><span class="chip c">${todayRecs.length}</span></div>
         <ul class="list scrolly">${todayRecs.map(recItem).join('') || '<li class="empty">Nothing yet today.</li>'}</ul></div>
@@ -603,23 +825,25 @@ function vReview() {
   const done = S.recs.filter(x => x.type === 'flag' && x.status !== 'Pending' && x.day >= addDays(today(), -7)).sort(order);
   const allDone = S.recs.filter(x => x.type === 'flag' && x.status !== 'Pending');
   const acc = allDone.length ? Math.round(100 * allDone.filter(x => x.status === 'Correct').length / allDone.length) : null;
-  const card = x => {
-    const snd = isSound(x), name = whoFull(x);
-    const src = x.student_id ? (snd ? 'Named by a teacher' : 'Face recognised at the moment of the flag') : x.voice_guess ? `Voice match ${x.voice_conf}%. Listen, then confirm or change the name.` : (snd ? 'Several voices or an unknown voice. Pick the name after listening.' : 'Face not recognised. Pick the name after watching.');
-    return `<div class="flagc"><div class="thumb"><span class="cf">${x.confidence}%</span>${x.clip_path ? `<button data-clip="${x.id}" aria-label="Play clip">${ic('play')}</button>` : '<span class="mut" style="font-size:12px">No clip saved</span>'}</div>
-      <div><div class="hd" style="margin-bottom:10px"><div><h3 style="font-size:17px;display:flex;gap:8px;align-items:center">${ic(snd ? 'mic' : 'eye')}${esc(x.result)}</h3><p class="sub">${nice(x.day)}, ${hm(x.time)} · ${esc(x.period || '')} · AI ${x.confidence}% sure</p></div><span class="chip w">Pending</span></div>
-      <div class="who">${av(name, x.student_id || x.voice_guess || 0)}<div><b>${esc(name)}</b><div class="sub" style="margin:0">${esc(src)}</div></div></div>
-      ${canReview(x) ? `<div class="row">${x.student_id ? '' : `<select id="who${x.id}" aria-label="Who was it"><option value="">Who was it?</option>${S.students.map(s => `<option value="${s.id}" ${s.id === x.voice_guess ? 'selected' : ''}>${esc(s.name)}${s.id === x.voice_guess ? ' (AI guess)' : ''}</option>`).join('')}</select>`}<input id="note${x.id}" placeholder="Teacher's note (optional)" aria-label="Teacher's note"></div>
-        <div class="row"><button class="ok" data-rv="${x.id}" data-v="Correct">${ic('check')}Mark correct</button><button data-rv="${x.id}" data-v="Wrong">${ic('x')}Mark wrong</button></div>`
-      : `<p class="sub">Waiting for the ${esc(x.period)} teacher to review.</p>`}</div></div>`;
+  const post = x => {
+    const snd = isSound(x), name = whoFull(x), idk = x.student_id || x.voice_guess || 0, can = canReview(x);
+    const src = x.student_id ? (snd ? 'Named by a teacher.' : 'Face recognised at the moment of the flag.') : x.voice_guess ? `Voice match ${x.voice_conf}%. Listen, then confirm or change the name.` : (snd ? 'Several voices or an unknown voice. Pick the name after listening.' : 'Face not recognised. Pick the name after watching.');
+    return `<article class="post">
+      <header><span class="rg">${av(name, idk)}</span><div><b>${esc(name)}</b><small>${esc(x.period || '')} · ${nice(x.day)}, ${hm(x.time)}</small></div><span class="chip w">Pending</span></header>
+      <div class="media ${snd ? 'snd' : 'eye'}">${x.clip_path ? `<button class="playbig" data-clip="${x.id}" aria-label="Play the 20-second clip">${ic('play')}</button>` : '<span class="noclip">No clip saved</span>'}<span class="cf">AI ${x.confidence}% sure</span><span class="lab">${ic(snd ? 'mic' : 'eye')}${esc(x.result)}</span><span class="len">20 s</span></div>
+      ${can ? `<div class="pacts"><button class="ok" data-rv="${x.id}" data-v="Correct">${ic('check')}Correct</button><button data-rv="${x.id}" data-v="Wrong">${ic('x')}Wrong</button></div>` : ''}
+      <p class="cap"><b>${esc(x.result)}.</b> ${esc(src)}</p>
+      ${can ? `<div class="cmts">${x.student_id ? '' : `<select id="who${x.id}" aria-label="Who was it"><option value="">Who was it?</option>${S.students.map(s => `<option value="${s.id}" ${s.id === x.voice_guess ? 'selected' : ''}>${esc(s.name)}${s.id === x.voice_guess ? ' (AI guess)' : ''}</option>`).join('')}</select>`}<input class="cmt" id="note${x.id}" placeholder="Add a teacher's note…" aria-label="Teacher's note"></div>`
+        : `<p class="cap mut">Waiting for the ${esc(x.period)} teacher to review.</p>`}
+    </article>`;
   };
-  return `<div class="g g21">
-    <div class="card"><div class="hd"><div><h2>${ic('flag')}Waiting for review</h2><p class="sub">Watch the clip, then decide. Nothing happens to a student until a teacher marks a flag correct.</p></div><span class="chip ${P_.length ? 'w' : 'ok'}">${P_.length}</span></div>
-      ${P_.map(card).join('') || '<div class="empty">No flags waiting. All caught up.</div>'}</div>
-    <div class="g" style="align-content:start">
+  return `<div class="feedwrap">
+    <div class="feed">${P_.length ? P_.map(post).join('') : `<div class="card allclear">${ic('check')}<b>All caught up</b><span>No flags waiting for review.</span></div>`}</div>
+    <aside class="g" style="align-content:start">
       <div class="g" style="grid-template-columns:1fr 1fr">${kpi('check', 'Reviewed this week', num(done.length), 'Last 7 days')}${kpi('eye', 'AI was right', num(acc, '%'), allDone.length + ' flags reviewed')}</div>
-      <div class="card"><div class="hd"><h2>${ic('clock')}Reviewed in the last 7 days</h2></div><ul class="list scrolly">${done.map(x => `<li><span class="ic ${x.status === 'Correct' ? 'f' : ''}">${ic(isSound(x) ? 'mic' : 'eye')}</span><div class="t"><b>${esc(whoFull(x))}: ${esc(x.result)}</b><small>${esc(x.status)}${x.reviewed_by ? ' by ' + esc(x.reviewed_by) : ''}${x.note ? ' · “' + esc(x.note) + '”' : ''}</small></div><time>${nice(x.day)}</time></li>`).join('') || '<li class="empty">None yet.</li>'}</ul></div>
-    </div></div>`;
+      <div class="card"><div class="hd"><h2>${ic('clock')}Reviewed in the last 7 days</h2></div><ul class="list scrolly">${done.map(x => `<li>${av(whoFull(x), x.student_id || x.voice_guess || 0, 's')}<div class="t"><b>${esc(whoFull(x))}: ${esc(x.result)}</b><small>${esc(x.status)}${x.reviewed_by ? ' by ' + esc(x.reviewed_by) : ''}${x.note ? ' · “' + esc(x.note) + '”' : ''}</small></div><span class="chip ${x.status === 'Correct' ? 'f' : ''}">${esc(x.status)}</span></li>`).join('') || '<li class="empty">None yet.</li>'}</ul></div>
+      <p class="sub">The AI only flags. Nothing happens to a student until a teacher marks a flag correct.</p>
+    </aside></div>`;
 }
 async function review(id, v) {
   const x = S.recs.find(y => y.id === id), w = $('#who' + id);
@@ -647,11 +871,11 @@ function vHistory() {
   const buckets = [...new Set(all.filter(x => x.type === 'attendance').map(x => keyOf(x.day)))].sort().slice(-24);
   const sv = buckets.map(b => { const r = att_.filter(x => keyOf(x.day) === b); return r.length ? pct(r) : null; });
   const cv = buckets.map(b => pct(all.filter(x => x.type === 'attendance' && keyOf(x.day) === b)));
-  const COLS = ['#22d3ee', '#8b5cf6', '#f472b6', '#fbbf24', '#34d399'];
+  const COLS = ['#1F5FE0', '#14B8A6', '#F5A524', '#E5484D', '#8B5CF6'];
   const items = [...new Set(all.filter(isMiss).map(x => x.result))];
   const parts = items.map((u, i) => ({ label: u, v: uni.filter(x => x.result === u).length, color: COLS[i % COLS.length] })).filter(p => p.v);
   const weeks = [...new Set(all.filter(x => x.type === 'attendance').map(x => monday(x.day)))].sort().slice(-8);
-  const fRows = weeks.map(w => ['w/c ' + nice(w), fl.filter(x => monday(x.day) === w).length]);
+  const fRows = weeks.map(w => ['Week of ' + nice(w), fl.filter(x => monday(x.day) === w).length]);
   const cU = +(all.filter(isMiss).length / n).toFixed(1), cF = +(all.filter(x => x.type === 'flag' && x.status === 'Correct' && x.student_id).length / n).toFixed(1);
   const statusOf = d => { const r = att_.filter(x => x.day === d); if (!r.length) return ''; const ab = r.filter(x => x.result === 'Absent').length; if (ab === r.length) return 'a'; if (ab) return 'h'; return r.some(x => x.result === 'Late') ? 'l' : 'p'; };
   const firstAtt = S.recs.find(x => x.type === 'attendance')?.day, hFrom = firstAtt && firstAtt > from ? firstAtt : from;
@@ -663,25 +887,32 @@ function vHistory() {
     const extra = `${x.clip_path ? `<button class="sm" data-clip="${x.id}" aria-label="Play clip">${ic('play')}</button>` : ''}${S.me.role === 'class_teacher' ? `<button class="sm" data-ed="${x.id}" aria-label="Correct this record">${ic('edit')}</button>` : ''}`;
     return `<li><span class="ic ${k}">${ic(i)}</span><div class="t">${editing ? `<div class="row" style="margin:0 0 4px"><select id="ed${x.id}" aria-label="New result">${opts(x).map(o => `<option ${o === x.result ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select><button class="sm ok" data-save="${x.id}">${ic('check')}Save</button><button class="sm" data-a="noedit">Cancel</button></div>` : `<b>${esc(x.result)}</b>`}<small>${kindLabel(x)}${x.period ? ' · ' + esc(x.period) : ''}${x.confidence ? ' · AI ' + x.confidence + '%' : ''}${x.note ? ' · “' + esc(x.note) + '”' : ''}</small></div>${editing ? '' : extra}<time>${nice(x.day)} ${hm(x.time)}</time></li>`;
   };
+  const low = att_.length && ap < C.ALERT_ATTENDANCE_BELOW;
   return `
-  <div class="card" style="margin-bottom:18px">
-    <div class="hd" style="align-items:center">
-      <div class="prof">${av(st.name, st.id)}<div><h2 style="font-size:24px">${esc(st.name)}</h2><p class="sub">Roll ${esc(st.roll_no || '–')} · ${esc(st.class || C.CLASS_NAME || '')}${st.parent_contact ? ' · Parent ' + esc(st.parent_contact) : ''}</p></div></div>
-      <div class="seg" role="group" aria-label="Time range">${[['week', 'This week'], ['month', 'This month'], ['term', 'This term'], ['year', 'Whole year']].map(([k, l]) => `<button data-rg="${k}" aria-pressed="${k === S.range}">${l}</button>`).join('')}</div>
+  <section class="card profile">
+    <div class="phead">
+      <span class="rg big ${low ? 'low' : ''}">${av(st.name, st.id)}</span>
+      <div class="pmain">
+        <div class="pname"><h2>${esc(st.name)}</h2><button class="sm" data-chat="${st.id}" data-go="alerts">${ic('chat')}Message for parent</button></div>
+        <div class="pstats">
+          <div><b class="${low ? 'bad' : ''}">${att_.length ? ap + '%' : '–'}</b><small>attendance</small></div>
+          <div><b>${late}</b><small>days late</small></div>
+          <div><b>${uni.length}</b><small>uniform misses</small></div>
+          <div><b>${fl.length}</b><small>flags confirmed</small></div>
+        </div>
+        <p class="bio">Roll ${esc(st.roll_no || '–')} · ${esc(st.class || C.CLASS_NAME || '')}${st.parent_contact ? ' · Parent ' + esc(st.parent_contact) : ''}<br><span>Class average: ${cA}% attendance · ${cU} uniform misses · ${cF} flags</span></p>
+      </div>
     </div>
-    <input id="q" placeholder="Type a few letters of a name" value="${esc(S.q)}" aria-label="Search student" autocomplete="off" style="width:min(380px,100%)">
-    <div class="sugg">${sug.map(s => `<button class="sm" data-sid="${s.id}" aria-pressed="${s.id === S.sid}">${esc(s.name)}</button>`).join('') || '<span class="mut">No match</span>'}</div>
-  </div>
-  <div class="g g4">
-    ${kpi('check', 'Attendance', att_.length ? num(ap, '%') : '–', `Class average ${cA}%`, ring(att_.length ? ap : null, ap < C.ALERT_ATTENDANCE_BELOW ? '#f43f5e' : '#22d3ee'))}
-    ${kpi('clock', 'Days late', num(late), late ? 'Arrived after ' + hm(C.LATE_AFTER) : 'On time every day')}
-    ${kpi('shirt', 'Uniform misses', num(uni.length), `Class average ${cU}`)}
-    ${kpi('flag', 'Flags confirmed', num(fl.length), `Class average ${cF}`)}
-  </div>
+    <div class="hl">
+      <label class="hlq">${ic('search')}<input id="q" placeholder="Search" value="${esc(S.q)}" aria-label="Find a student" autocomplete="off"></label>
+      ${sug.map(s => `<button class="story mini ${s.id === S.sid ? 'cur' : 'seen'}" data-sid="${s.id}" aria-pressed="${s.id === S.sid}"><span class="rg">${av(s.name, s.id)}</span><span class="nm">${esc(first(s.id))}</span></button>`).join('') || '<span class="mut" style="align-self:center">No match</span>'}
+    </div>
+    <div class="ptabs" role="group" aria-label="Time range">${[['week', 'This week'], ['month', 'This month'], ['term', 'This term'], ['year', 'Whole year']].map(([k, l]) => `<button data-rg="${k}" aria-pressed="${k === S.range}">${l}</button>`).join('')}</div>
+  </section>
   <div class="g g2" style="margin-top:18px">
-    <div class="card"><h2>${ic('chart')}Attendance ${byDay ? 'by day' : 'by week'}</h2><p class="sub">${esc(first(st.id))} against the class</p><div style="margin-top:10px">${lineChart([{ name: first(st.id), vals: sv, color: '#22d3ee' }, { name: 'Class', vals: cv, color: '#8b5cf6', dash: true }], buckets.map(nice), { threshold: C.ALERT_ATTENDANCE_BELOW, unit: '%', label: 'Attendance compared with the class' })}</div></div>
     <div class="card"><h2>${ic('clock')}Attendance calendar</h2><p class="sub">Each square is a school day</p><div style="margin-top:16px">${heat(hFrom, t, statusOf)}</div>
-      <div class="legend"><span><i style="background:#34d399"></i>Present</span><span><i style="background:#fbbf24"></i>Late</span><span><i style="background:linear-gradient(135deg,#34d399 50%,#f43f5e 50%)"></i>Half day</span><span><i style="background:#f43f5e"></i>Absent</span><span><i style="background:rgba(130,160,255,.14)"></i>No record</span></div></div>
+      <div class="legend"><span><i style="background:#32A85A"></i>Present</span><span><i style="background:#F5A524"></i>Late</span><span><i style="background:linear-gradient(135deg,#32A85A 50%,#E5484D 50%)"></i>Half day</span><span><i style="background:#E5484D"></i>Absent</span><span><i style="background:#E6EAF0"></i>No record</span></div></div>
+    <div class="card"><h2>${ic('chart')}Attendance ${byDay ? 'by day' : 'by week'}</h2><p class="sub">${esc(first(st.id))} against the class</p><div style="margin-top:10px">${lineChart([{ name: first(st.id), vals: sv, color: '#1F5FE0' }, { name: 'Class', vals: cv, color: '#98A2B3', dash: true }], buckets.map(nice), { threshold: C.ALERT_ATTENDANCE_BELOW, unit: '%', label: 'Attendance compared with the class' })}</div></div>
     <div class="card"><h2>${ic('shirt')}Uniform misses by item</h2><div style="margin-top:14px">${donut(parts, 'misses')}</div></div>
     <div class="card"><h2>${ic('flag')}Confirmed flags by week</h2><div style="margin-top:14px">${hbars(fRows, Math.max(1, ...fRows.map(r => r[1])))}</div></div>
   </div>
@@ -702,39 +933,72 @@ async function saveCorrection(id) {
   draw();
 }
 
-/* ---------------- Alerts ---------------- */
+/* ---------------- Alerts: chats ---------------- */
+function weekSummary(s) {
+  const wk = monday(today()), m = S.recs.filter(x => x.day >= wk && x.student_id === s.id), a = m.filter(x => x.type === 'attendance');
+  return `${s.name}, week of ${nice(wk)}: present ${a.filter(x => x.result !== 'Absent').length} of ${a.length} sessions, late ${a.filter(x => x.result === 'Late').length} time(s), ${m.filter(isMiss).length} uniform miss(es), ${m.filter(x => x.type === 'flag' && x.status === 'Correct').length} flag(s) confirmed by a teacher.`;
+}
 function vAlerts() {
-  const A = computeAlerts(), wk = monday(today()), term = S.recs.filter(x => x.day >= C.TERM_START), week = S.recs.filter(x => x.day >= wk);
+  const A = computeAlerts(), wk = monday(today()), term = S.recs.filter(x => x.day >= C.TERM_START);
   const rank = S.students.map(s => { const m = term.filter(x => x.student_id === s.id); return { s, p: pct(m), u: m.filter(isMiss).length, f: m.filter(x => x.type === 'flag' && x.status === 'Correct').length }; })
     .sort((a, b) => b.p - a.p || a.u - b.u || a.f - b.f);
-  const sums = S.students.map(s => {
-    const m = week.filter(x => x.student_id === s.id), a = m.filter(x => x.type === 'attendance');
-    const txt = `${s.name}, week of ${nice(wk)}: present ${a.filter(x => x.result !== 'Absent').length} of ${a.length} sessions, late ${a.filter(x => x.result === 'Late').length} time(s), ${m.filter(isMiss).length} uniform miss(es), ${m.filter(x => x.type === 'flag' && x.status === 'Correct').length} flag(s) confirmed by a teacher.`;
-    return `<div class="card"><div class="who">${av(s.name, s.id)}<div><b>${esc(s.name)}</b><div class="sub" style="margin:0">Week of ${nice(wk)}</div></div></div><p style="margin:12px 0;color:var(--mut)">${esc(txt)}</p><div class="row" style="margin:0"><button class="sm" data-copy="${esc(txt)}">${ic('copy')}Copy message for parent</button>${s.parent_contact ? `<span class="mut" style="font-size:12px">Parent: ${esc(s.parent_contact)}</span>` : ''}</div></div>`;
-  });
-  return `<div class="g g21">
-    <div class="g" style="align-content:start">
-      <div class="card"><div class="hd"><div><h2>${ic('bell')}Alerts</h2><p class="sub">Attendance below ${C.ALERT_ATTENDANCE_BELOW}%, ${C.ALERT_UNIFORM_PER_WEEK}+ uniform misses in a week, or ${C.ALERT_FLAGS_IN_14_DAYS}+ confirmed flags in two weeks</p></div><span class="chip ${A.length ? 'f' : 'ok'}">${A.length}</span></div>
-        ${A.map(alertHtml).join('') || '<div class="empty">No alerts. Everyone is within the limits.</div>'}</div>
-      <div class="card"><div class="hd"><div><h2>${ic('chart')}Class ranking this term</h2><p class="sub">Teachers and the principal only</p></div></div>
-        <div class="scroll"><table><thead><tr><th>#</th><th>Student</th><th>Attendance</th><th>Uniform misses</th><th>Confirmed flags</th></tr></thead><tbody>
-        ${rank.map((x, i) => `<tr><td class="mono">${i + 1}</td><td><div class="who">${av(x.s.name, x.s.id, 's')}${esc(x.s.name)}</div></td><td><div style="display:flex;gap:10px;align-items:center;min-width:140px"><span class="mono" style="width:42px">${x.p}%</span><div style="flex:1;height:8px;border-radius:9px;background:rgba(130,160,255,.1)"><div style="width:${x.p}%;height:100%;border-radius:9px;background:${x.p < C.ALERT_ATTENDANCE_BELOW ? '#f43f5e' : 'linear-gradient(90deg,#22d3ee,#8b5cf6)'}"></div></div></div></td><td class="mono">${x.u}</td><td class="mono">${x.f}</td></tr>`).join('')}</tbody></table></div></div>
-    </div>
-    <div class="g" style="align-content:start"><h2 style="font-size:17px">Weekly summaries</h2>${sums.join('') || '<div class="empty">No students yet.</div>'}<p class="sub">Parents don't open the app. Copy a summary and send it as a message.</p></div>
-  </div>`;
+  const people = new Set(A.map(a => a.s.id)).size;
+  const chats = S.students.map(s => { const mine = A.filter(a => a.s.id === s.id); return { id: s.id, s, name: s.name, alerts: mine, last: mine.length ? capFirst(mine[0].t) : 'Weekly message ready for the parent', n: mine.length }; })
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  chats.unshift({ id: 'class', group: true, name: C.CLASS_NAME || 'Class', last: `Class ranking this term · ${A.length} alert${A.length === 1 ? '' : 's'}`, n: 0 });
+  const q = (S.chatQ || '').toLowerCase();
+  const list = chats.filter(c => (!q || c.name.toLowerCase().includes(q)) && (S.chatF !== 'alerts' || c.n));
+  const cur = S.chat == null ? null : chats.find(c => String(c.id) === String(S.chat)) || null;
+  const rowHtml = c => `<li><button class="crow ${cur && String(cur.id) === String(c.id) ? 'on' : ''}" data-chat="${c.id}">${c.group ? `<span class="av grp">${GLYPH}</span>` : av(c.name, c.id)}<span class="cmid"><b>${esc(c.name)}</b><small class="${c.n ? 'hot' : ''}">${c.n ? ic('alert') : ''}${esc(c.last)}</small></span><span class="cend"><time>${c.group ? 'Today' : 'This week'}</time>${c.n ? `<em>${c.n}</em>` : ''}</span></button></li>`;
+  const listHtml = `<div class="clist">
+    <div class="chd"><h2>Chats</h2><span class="mut">${people ? `${people} need${people === 1 ? 's' : ''} attention` : 'Everyone is within the limits'}</span></div>
+    <label class="csearch">${ic('search')}<input id="cq" placeholder="Search a name" value="${esc(S.chatQ || '')}" autocomplete="off" aria-label="Search chats"></label>
+    <div class="cfil" role="group" aria-label="Filter chats"><button data-cf="all" aria-pressed="${S.chatF !== 'alerts'}">All</button><button data-cf="alerts" aria-pressed="${S.chatF === 'alerts'}">Needs attention${people ? ` <em>${people}</em>` : ''}</button></div>
+    <ul>${list.map(rowHtml).join('') || '<li class="empty" style="margin:10px">No chats match.</li>'}</ul></div>`;
+  let conv;
+  if (!cur) {
+    conv = `<div class="conv none"><div>${MARK}<h3>Alerts and messages for parents</h3><p class="mut">Pick a chat. Each student's alerts are listed there with a message ready to copy and send to the parent.</p></div></div>`;
+  } else if (cur.group) {
+    conv = `<div class="conv">
+      <header class="chead"><button class="back" data-a="chatback" aria-label="Back to chats">${ic('chevL')}</button><span class="av grp">${GLYPH}</span><div><b>${esc(cur.name)}</b><small>${S.students.length} students · teachers and the principal only</small></div></header>
+      <div class="msgs">
+        <div class="daysep"><span>This term</span></div>
+        <div class="msg in"><b class="from">Classroom Helper</b>Alerts appear when attendance is below ${C.ALERT_ATTENDANCE_BELOW}%, when there are ${C.ALERT_UNIFORM_PER_WEEK} or more uniform misses in a week, or ${C.ALERT_FLAGS_IN_14_DAYS} or more confirmed flags in two weeks.<time>${esc(nice(today()))}</time></div>
+        <div class="msg in wide"><b class="from">Class ranking this term</b>
+          <div class="rk2">${rank.map((x, i) => `<div><span class="mono">${i + 1}</span>${av(x.s.name, x.s.id, 's')}<span class="nm">${esc(x.s.name)}</span><span class="bar"><i style="width:${x.p}%;${x.p < C.ALERT_ATTENDANCE_BELOW ? 'background:#E5484D' : ''}"></i></span><span class="mono">${x.p}%</span></div>`).join('') || '<span class="mut">No students yet.</span>'}</div>
+          <small class="mut">Order: attendance, then fewer uniform misses, then fewer confirmed flags.</small><time>${esc(nice(today()))}</time></div>
+        <div class="msg in"><b class="from">Classroom Helper</b>Parents don't open the app. Open a student's chat, copy the message and send it to the parent.<time>${esc(nice(today()))}</time></div>
+      </div></div>`;
+  } else {
+    const s = cur.s, txt = weekSummary(s), copied = S.copied.has(s.id + '|' + wk);
+    conv = `<div class="conv">
+      <header class="chead"><button class="back" data-a="chatback" aria-label="Back to chats">${ic('chevL')}</button>${av(s.name, s.id)}<div><b>${esc(s.name)}</b><small>${s.parent_contact ? 'Parent: ' + esc(s.parent_contact) : 'No parent contact saved'}</small></div><button class="sm" data-sid="${s.id}" data-go="history">${ic('chart')}History</button></header>
+      <div class="msgs">
+        <div class="daysep"><span>Week of ${esc(nice(wk))}</span></div>
+        ${cur.alerts.map(a => `<div class="msg in ${a.sev === 'w' ? 'w' : 'f'}"><b class="from">${ic(a.icon)}Alert</b>${esc(capFirst(a.t))}. ${esc(a.d)}<time>${esc(nice(today()))}</time></div>`).join('') || `<div class="msg in ok"><b class="from">${ic('check')}No alerts</b>${esc(first(s.id))} is within all the limits this week.<time>${esc(nice(today()))}</time></div>`}
+        <div class="msg out"><b class="from">Message for the parent</b>${esc(txt)}<time>${esc(nice(today()))}<span class="ticks ${copied ? 'on' : ''}" title="${copied ? 'Copied' : 'Not copied yet'}">${ic('ticks')}</span></time></div>
+      </div>
+      <footer class="composer"><textarea id="draft${s.id}" rows="3" aria-label="Message for the parent">${esc(txt)}</textarea><button class="send" data-copyfrom="draft${s.id}" aria-label="Copy the message">${ic('copy')}</button></footer>
+      <p class="chint">Copy, then paste it into a message to the parent. Nothing is sent from here.</p>
+    </div>`;
+  }
+  return `<div class="wa ${cur ? 'open' : ''}">${listHtml}${conv}</div>`;
 }
 
 /* ---------------- Students ---------------- */
 function vStudents() {
   const term = S.recs.filter(x => x.day >= C.TERM_START);
   return `<div class="g g21">
-    <div class="stu">${S.students.map(s => {
+    <div class="sgrid">${S.students.map(s => {
       const m = term.filter(x => x.student_id === s.id), p = m.some(x => x.type === 'attendance') ? pct(m) : null;
-      return `<div class="card"><div class="top2">${av(s.name, s.id)}<div style="flex:1"><b>${esc(s.name)}</b><div class="sub" style="margin:0">Roll ${esc(s.roll_no || '–')} · ${esc(s.class || '')}</div></div>${ring(p, p != null && p < C.ALERT_ATTENDANCE_BELOW ? '#f43f5e' : '#22d3ee', 54)}</div>
-        <p class="sub">${s.parent_contact ? 'Parent: ' + esc(s.parent_contact) : 'No parent contact'}</p>
+      return `<div class="card scard">
+        <button class="story big2 ${p != null && p < C.ALERT_ATTENDANCE_BELOW ? 'low' : ''}" data-sid="${s.id}" data-go="history" aria-label="Open ${esc(s.name)}'s history"><span class="rg">${av(s.name, s.id)}</span></button>
+        <b>${esc(s.name)}</b><small>Roll ${esc(s.roll_no || '–')} · ${esc(s.class || '')}</small>
+        <span class="chip ${p == null ? '' : p < C.ALERT_ATTENDANCE_BELOW ? 'f' : 'ok'}">${p == null ? 'No attendance yet' : p + '% attendance'}</span>
+        <small class="mut">${s.parent_contact ? 'Parent: ' + esc(s.parent_contact) : 'No parent contact'}</small>
         ${S.leaving === s.id
-          ? `<div class="alert" style="margin:12px 0 0">${ic('alert')}<div>Delete all of ${esc(s.name)}'s records and clips? This can't be undone.<div class="row"><button class="sm b3" data-del="${s.id}">${ic('trash')}Delete</button><button class="sm" data-a="cancel">Cancel</button></div></div></div>`
-          : `<div class="row"><button class="sm" data-sid="${s.id}" data-go="history">${ic('chart')}History</button><button class="sm" data-left="${s.id}">${ic('trash')}Student has left</button></div>`}</div>`;
+          ? `<div class="alert" style="margin:6px 0 0;text-align:left">${ic('alert')}<div>Delete all of ${esc(s.name)}'s records and clips? This can't be undone.<div class="row"><button class="sm b3" data-del="${s.id}">${ic('trash')}Delete</button><button class="sm" data-a="cancel">Cancel</button></div></div></div>`
+          : `<div class="row" style="justify-content:center"><button class="sm" data-sid="${s.id}" data-go="history">${ic('chart')}History</button><button class="sm" data-left="${s.id}">${ic('trash')}Student has left</button></div>`}</div>`;
     }).join('') || '<div class="empty">No students yet. Add the first one.</div>'}</div>
     <div class="card" style="align-self:start"><h2>${ic('plus')}Add a student</h2><p class="sub">The name must match the class name in the Faces and Voices models exactly.</p>
       <form id="addst" style="display:grid;gap:10px;margin-top:14px">
@@ -776,7 +1040,7 @@ const TITLES = {
   class: ['Classroom', () => 'Attendance, uniform and live flags'],
   review: ['Review flags', () => 'The AI only flags. A teacher decides.'],
   history: ['Student history', () => 'Every record for one student'],
-  alerts: ['Alerts and summaries', () => 'Who needs attention, and messages for parents'],
+  alerts: ['Alerts and messages', () => 'Who needs attention, with a message ready for each parent'],
   students: ['Students', () => 'Add students and manage their records']
 };
 function tabsFor() {
@@ -804,32 +1068,79 @@ function draw() {
   if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
   const pend = S.recs.filter(x => x.type === 'flag' && x.status === 'Pending').length, nA = computeAlerts().length;
   $('#tabs').innerHTML = tabs.map(([k, l, i]) => `<button data-t="${k}" ${k === S.tab ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${k === 'review' && pend ? `<span class="badge">${pend}</span>` : ''}${k === 'alerts' && nA ? `<span class="badge">${nA}</span>` : ''}</button>`).join('');
-  const roleName = S.me.admin ? 'App admin' : { class_teacher: 'Class teacher', teacher: (S.me.subject || 'Subject') + ' teacher', principal: 'Principal' }[S.me.role];
-  $('#me').innerHTML = `<div class="row1">${av(S.me.name, S.me.id)}<div><b>${esc(S.me.name)}</b><small>${esc(roleName)}</small></div></div>${DEMO ? `<label class="sub" style="display:grid;gap:4px;margin:0">View the demo as<select id="viewas">${(window.DEMO_STAFF || []).map(s => `<option value="${esc(s.id)}" ${s.id === window.DEMO_USER ? 'selected' : ''}>${esc(s.name)}, ${esc(s.label)}</option>`).join('')}</select></label>` : ''}<button class="sm" data-out="1">${ic('out')}Sign out</button>`;
+  $('#me').innerHTML = `<div class="row1">${av(S.me.name, S.me.id)}<div><b>${esc(S.me.name)}</b><small>${esc(roleLabel(S.me))}</small></div></div><button class="sm" data-switch="1">${ic('users')}Switch user</button><button class="sm" data-out="1">${ic('out')}Sign out</button>`;
+  const st = DEMO ? 'demo' : S.err ? 'bad' : 'ok';
+  $('#hdacts').innerHTML = `<button class="hdbtn" data-t="alerts" aria-label="Alerts${nA ? ', ' + nA : ''}" ${S.tab === 'alerts' ? 'aria-current="page"' : ''}>${ic('bell')}${nA ? `<span class="badge">${nA}</span>` : ''}</button><button class="hdbtn avbtn" data-sheet="1" aria-label="Account and sign out">${av(S.me.name, S.me.id)}<i class="st ${st}"></i></button>`;
   $('#cls').textContent = C.CLASS_NAME || '';
   $('#title').textContent = TITLES[S.tab][0];
   $('#subtitle').textContent = TITLES[S.tab][1]();
-  $('#dbdot').style.cssText = DEMO ? 'background:#8b5cf6;box-shadow:0 0 10px #8b5cf6' : S.err ? 'background:#f43f5e;box-shadow:0 0 10px #f43f5e' : '';
+  $('#dbdot').style.cssText = DEMO ? 'background:#8B5CF6' : S.err ? 'background:#F04438' : '';
   $('#dbtxt').textContent = DEMO ? 'Demo data' : S.err ? 'Connection problem' : 'Connected';
   const v = $('#view'), y = scrollY, f = document.activeElement?.id, pos = document.activeElement?.selectionStart;
   const keep = {};
-  v.querySelectorAll('input[id],select[id]').forEach(e => { if (/^(note|who|s[nrcp]$)/.test(e.id)) keep[e.id] = e.value; });
+  v.querySelectorAll('input[id],select[id],textarea[id]').forEach(e => { if (/^(note|who|draft|s[nrcp]$)/.test(e.id)) keep[e.id] = e.value; });
   v.innerHTML = (S.err ? `<p class="err">${esc(S.err)}</p>` : '') + VIEWS[S.tab]();
   for (const [k, val] of Object.entries(keep)) { const e = document.getElementById(k); if (e && val) e.value = val; }
   v.classList.toggle('anim', S.anim && !reduced);
   if (S.anim) { countUp(); S.anim = false; }
   if (S.tab === 'class' && live.on && !DEMO) { const w = $('#camwrap'); if (w) { w.prepend(video); if (video.paused) video.play().catch(() => {}); } }
   paintHUD();
-  if (f && f !== 'viewas') { const e = document.getElementById(f); if (e && e.tagName === 'INPUT') { e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} } }
+  if (f) { const e = document.getElementById(f); if (e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA')) { e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} } }
   scrollTo(0, y);
 }
 
 document.addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b || !S.me) return;
+  const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.out) { if (live.on) await camOff(); await db.auth.signOut(); return showLogin(); }
-  if (d.t) { S.tab = d.t; S.edit = null; S.leaving = null; S.more = false; S.anim = true; draw(); scrollTo(0, 0); return; }
-  if (d.go) { if (d.sid) { S.sid = +d.sid; S.q = ''; S.more = false; } S.tab = d.go; S.edit = null; S.anim = true; draw(); scrollTo(0, 0); return; }
+  if (!S.me) {   // sign-in screen
+    if (d.a === 'showpw') {
+      const p = $('#pw'); if (!p) return;
+      const show = p.type === 'password';
+      p.type = show ? 'text' : 'password';
+      b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      b.innerHTML = ic(show ? 'eyeoff' : 'eye');
+      return;
+    }
+    if (d.fill) { $('#em').value = d.fill; $('#pw').value = DEMO_PASS; $('#signin').focus(); return; }
+    return;
+  }
+  if (d.out || d.switch) {
+    if (modal) { modal = null; $('#sheet').classList.remove('on'); }
+    if (live.on) await camOff();
+    await db.auth.signOut();
+    S.tab = 'home'; try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {}
+    return showLogin();
+  }
+  if (d.sheet) return openSheet();
+  if (d.scroll) { const r = b.parentElement.querySelector('.rail'); if (r) r.scrollBy({ left: +d.scroll * r.clientWidth * 0.85, behavior: reduced ? 'auto' : 'smooth' }); return; }
+  if (d.story) return openStory(d.story);
+  if (d.a === 'storyx') return closeModal();
+  if (d.sgo) {   // a button inside a story: leave the story and open that screen
+    modal = null; closeStoryNow();
+    if (d.sid) { S.sid = +d.sid; S.q = ''; }
+    S.tab = d.sgo; S.edit = null; S.more = false; S.anim = true;
+    try { history.replaceState({ t: d.sgo }, '', '#' + d.sgo); } catch (x) {}
+    draw(); scrollTo(0, 0); return;
+  }
+  if (d.chat != null) {
+    if (d.go && S.tab !== d.go) goTab(d.go);
+    S.chat = d.chat === 'class' ? 'class' : +d.chat;
+    if (modal !== 'chat') pushModal('chat');
+    draw();
+    if (matchMedia('(max-width: 900px)').matches) scrollTo(0, 0);
+    return;
+  }
+  if (d.a === 'chatback') { if (modal === 'chat') return closeModal(); S.chat = null; return draw(); }
+  if (d.cf) { S.chatF = d.cf; return draw(); }
+  if (d.copyfrom) {
+    const el = document.getElementById(d.copyfrom), txt = el ? el.value.trim() : '';
+    if (!txt) return;
+    try { await navigator.clipboard.writeText(txt); S.copied.add(S.chat + '|' + monday(today())); toast('Copied. Paste it into a message to the parent.'); draw(); }
+    catch (x) { toast('Copying is not allowed here. Select the text and copy it.', 'e'); }
+    return;
+  }
+  if (d.t) return goTab(d.t);
+  if (d.go) { if (d.sid) { S.sid = +d.sid; S.q = ''; } return goTab(d.go); }
   if (d.a === 'cam') return live.on ? camOff() : camOn();
   if (d.a === 'att') return att.on ? endAtt() : startAtt();
   if (d.a === 'test') { test.on = !test.on; test.since = 0; hud.pose = null; return say(test.on ? 'Test started: watching for looking sideways, looking down and turning back.' : 'Test finished.'); }
@@ -847,11 +1158,9 @@ document.addEventListener('click', async e => {
   if (d.del) return removeStudent(+d.del);
   if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Copied. Paste it into a message to the parent.'); } catch (x) { toast('Copying is not allowed here. Select the text and copy it.', 'e'); } }
 });
-document.addEventListener('change', async e => {
-  if (e.target.id === 'period') S.period = e.target.value;
-  if (e.target.id === 'viewas' && DEMO) { if (live.on) await camOff(); window.DEMO_USER = e.target.value; S.tab = 'home'; afterLogin(); }
-});
+document.addEventListener('change', e => { if (e.target.id === 'period') S.period = e.target.value; });
 document.addEventListener('input', e => {
+  if (e.target.id === 'cq') { S.chatQ = e.target.value; return draw(); }
   if (e.target.id !== 'q') return;
   S.q = e.target.value;
   const m = S.students.filter(s => s.name.toLowerCase().includes(S.q.toLowerCase()));
@@ -872,13 +1181,27 @@ async function openClip(id) {
     $('#clipBody').innerHTML = '<video id="clipV" controls playsinline autoplay></video>';
     $('#clipV').src = r.data.signedUrl;
   }
-  $('#clip').classList.add('on');
+  if (!$('#clip').classList.contains('on')) { $('#clip').classList.add('on'); pushModal('clip'); }
   $('#clipX').focus();
 }
-const closeClip = () => { const v = $('#clipV'); if (v) { v.pause(); v.removeAttribute('src'); } $('#clipBody').innerHTML = ''; $('#clip').classList.remove('on'); };
-$('#clipX').addEventListener('click', closeClip);
-$('#clip').addEventListener('click', e => { if (e.target.id === 'clip') closeClip(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') closeClip(); });
+function closeClipNow() { const v = $('#clipV'); if (v) { v.pause(); v.removeAttribute('src'); } $('#clipBody').innerHTML = ''; $('#clip').classList.remove('on'); }
+$('#clipX').addEventListener('click', closeModal);
+$('#clip').addEventListener('click', e => { if (e.target.id === 'clip') closeModal(); });
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeModal(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (modal === 'story' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) storyStep(e.key === 'ArrowRight' ? 1 : -1);
+});
+// Stories: tap the right side for next, the left side for back, hold to pause
+$('#story').addEventListener('pointerdown', e => { if (!e.target.closest('[data-tap]')) return; ST.down = performance.now(); storyPause(); });
+$('#story').addEventListener('pointerup', e => {
+  const z = e.target.closest('[data-tap]'); if (!z || !ST.down) return;
+  const held = performance.now() - ST.down; ST.down = 0;
+  if (held < 250) storyStep(+z.dataset.tap); else storyResume();
+});
+$('#story').addEventListener('pointercancel', () => { ST.down = 0; storyResume(); });
+$('#story').addEventListener('click', e => { if (e.target.id === 'story') closeModal(); });
+document.addEventListener('visibilitychange', () => { if (modal === 'story') document.visibilityState === 'visible' ? storyResume() : storyPause(); });
 
 const tickClock = () => { const c = $('#clock'); if (c) c.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
 tickClock(); setInterval(tickClock, 1000);

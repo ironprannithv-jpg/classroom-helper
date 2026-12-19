@@ -19,10 +19,12 @@ For each of the five Teachable Machine projects: **Export Model > Tensorflow.js 
 | `models/faces/` | Image | One per student, using the student's full name, plus `No one` |
 | `models/uniform/` | Image | `Full uniform`, `ID card missing`, `Tie missing`, `Not in uniform` |
 | `models/pose/` | Pose | `Writing`, `Looking sideways`, `Looking down at lap`, `Turning back` |
-| `models/sounds/` | Audio | `Background Noise`, `Quiet class`, `Laughing`, `Shouting` |
+| `models/sounds/` | Already included (see below) | `Background Noise`, `Talking`, `Laughing` |
 | `models/voices/` | Audio | `Background Noise`, one per student (full name), `Many voices` |
 
 If you name a class differently, change the same name in `config.js`. A missing model just switches that part off.
+
+The sound model is already in `models/sounds/`. We trained it on public recordings of laughs, giggles, talking, coughs and room sounds (credits in `models/sounds/CREDITS.txt`). Giggles and chuckles count as `Laughing`. To use your own Teachable Machine audio model instead, replace the three files. Add a `Shouting` class if you want shouting flagged too.
 
 ## 3. Put it online (GitHub Pages)
 
@@ -39,7 +41,7 @@ The anon key in `config.js` is safe to publish: the access rules in the database
 1. Sign in as the class teacher. In **Students**, add each team member with exactly the same name used in the Faces and Voices models.
 2. In **Classroom**, choose the period, tap **Turn on camera**, and allow the camera and microphone. Wait until the models show `ready`.
 3. Tap **Start attendance**. Each student faces the camera for about 2 seconds. Tap **End attendance** to mark everyone not seen as Absent.
-4. During a mock test, tap **Test in progress**. Laughing and shouting are listened for whenever the camera is on.
+4. During a mock test, tap **Test in progress**. Laughing and giggling are listened for whenever the camera is on.
 5. Sign in as the period teacher to review flags. Use **Student history** and **Alerts and summaries** to see the data.
 
 ## Good to know
