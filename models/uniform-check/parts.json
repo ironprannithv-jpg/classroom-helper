@@ -1,0 +1,24 @@
+{
+ "about": "Uniform check: one picture network (TinyCLIP ViT-39M/16, MIT) as its makers trained it, and on top of it lines learned by us for tie, ID card and alike clothes. Run by ONNX Runtime Web (MIT). Cut into parts; worker.js joins them again.",
+ "net": {
+  "size": 43614613,
+  "parts": [
+   "net1.bin",
+   "net2.bin",
+   "net3.bin",
+   "net4.bin",
+   "net5.bin",
+   "net6.bin",
+   "net7.bin",
+   "net8.bin",
+   "net9.bin",
+   "net10.bin",
+   "net11.bin",
+   "net12.bin",
+   "net13.bin",
+   "net14.bin",
+   "net15.bin"
+  ]
+ },
+ "limits": {}
+}
