@@ -1,0 +1,41 @@
+Haircut, shoes and socks (used right after attendance, or when a teacher taps Check)
+
+One student stands about 3 metres away and shows the front, a side, the back and the other side of the head. The shoes are looked at while the student turns, and the
+socks at the end. One picture network looks at the head or at the feet, two times for each side, and the average counts. It answers these questions. Head: are the ears
+covered, does the fringe reach the eyebrows or the eyes, does hair touch the collar, is it a special haircut, does long hair hang open, is the hair coloured, is the
+head covered? Feet: are the shoes black, not black or open, are the socks black, another colour, missing or hidden? The sides are compared: something that only one side
+shows counts less. It works beside the app in its own worker (worker.js), so nothing else has to wait for it.
+When this network is not sure about the fringe, hair on the collar or the hair colour, the network of the uniform check (../uniform-check/) looks at the same pictures, and closer at the
+forehead or the neck. Both answers are put together. This happens while the student is already turning, and only when photos of the full uniform were learned.
+
+Files: net1.bin to net14.bin (the network, 39 MB together), parts.json (how they are joined, and from which answer on something is flagged), worker.js. The
+program that runs them is in ../phones/.
+
+The network
+- TinyCLIP ViT-39M/16 by K. Wu and others (Microsoft), MIT License. We trained it further for this check.
+- Its teacher during the training was a bigger network that is not in this project: OpenCLIP ViT-B/16+ by G. Ilharco and others, MIT License.
+- It is run by ONNX Runtime Web (Microsoft), MIT License.
+
+Practice pictures: 5,155 heads with 38 kinds of haircuts (Hairstyle60k by sarkrui, shared on GitHub), 12,797 heads from everyday photos (COCO 2017, PASCAL VOC
+2007 and 2012, AFLW2000, and Clothing Co-Parsing by W. Yang and others, Apache License 2.0), many of them from the side and from behind, and the feet of 2,476
+standing people (COCO 2017, PASCAL VOC 2007 and 2012, and Clothing Co-Parsing). The answers came from the names of the haircuts, from the bigger network, and from
+labels given by eye. Some pictures were changed on the computer: hair dyed or made black, lines shaved into the hair, shoes in another colour, trouser legs lifted. All
+of them were also made smaller, darker, blurred and noisy, like class camera pictures. None of the pictures are in this project. Most of the people in them are adults
+from other countries, so check the results in your own class.
+
+Tests
+Two networks were trained, and each photo was tested with one that had not learned from it. The network in this folder is the average of the two. For the fringe, hair on the collar
+and hair colour, the answers of the uniform network (as described above) are included; its part was learned without the tested people too. The limits were set with the same answers,
+so in class it may do a little worse. Each head was made smaller, darker, blurred and noisy like a class camera picture, two times, and the average
+counts. Labels by eye; haircuts and hair colours that were not clear even to the eye were left out:
+- hair over the ears: 397 of 416 found, 20 of 526 with free ears called wrong;
+- fringe on the eyebrows: 122 of 132 found, 19 of 563 others called wrong;
+- hair on the collar, seen from behind: 162 of 181 found, 9 of 299 short haircuts called wrong;
+- special haircut (spikes, a strip of hair, very tall hair, shaved sides with long hair on top, lines, long hair at the back): 191 of 209 found, 7 of 971 ordinary ones
+  called special, and 1 of 228 ordinary ones seen from behind;
+- long hair hanging open: 522 of 568 found, 19 of 1223 others called open (by the names of the haircuts and by eye);
+- coloured hair: 301 of 315 found, 12 of 414 heads with black hair called coloured;
+- covered heads (caps, helmets, turbans, scarves): 366 of 379 noticed, 14 of 1814 bare heads called covered;
+- shoes: 941 of 982 people whose shoes are not black were flagged, 12 of 302 people with black shoes were called wrong;
+- socks, with the trouser legs lifted on the computer: other colours and bare ankles 635 of 650 noticed, 8 of 452 with black socks called wrong.
+Of 90 photos of four Indian cricketers with ordinary haircuts and black hair, which also helped to set the limits (no network had learned from them), three were called special, and nothing else was flagged.

@@ -1,0 +1,83 @@
+{
+ "about": "Haircut, shoe and sock check: one picture network (TinyCLIP ViT-39M/16, MIT), trained further by us, run by ONNX Runtime Web (MIT). Cut into parts; worker.js joins them again. limits: from which answer on something is flagged, and from which on it is certain.",
+ "net": {
+  "size": 39324919,
+  "parts": [
+   "net1.bin",
+   "net2.bin",
+   "net3.bin",
+   "net4.bin",
+   "net5.bin",
+   "net6.bin",
+   "net7.bin",
+   "net8.bin",
+   "net9.bin",
+   "net10.bin",
+   "net11.bin",
+   "net12.bin",
+   "net13.bin",
+   "net14.bin"
+  ]
+ },
+ "limits": {
+  "ears": [
+   0.44,
+   0.64
+  ],
+  "fringe": [
+   0.38,
+   0.62
+  ],
+  "eyes": [
+   0.6,
+   0.8
+  ],
+  "special": [
+   0.62,
+   0.8
+  ],
+  "open": [
+   0.68,
+   0.86
+  ],
+  "colour": [
+   0.54,
+   0.74
+  ],
+  "collar": [
+   0.48,
+   0.7
+  ],
+  "shoes": [
+   0.52,
+   0.76
+  ],
+  "socks": [
+   0.65,
+   0.85
+  ],
+  "hat": 0.45,
+  "headSeen": 0.3,
+  "feetSeen": 0.2,
+  "side.ears": [
+   0.38,
+   0.6
+  ],
+  "side.open": [
+   0.45,
+   0.7
+  ],
+  "back.open": [
+   0.36,
+   0.62
+  ],
+  "side.special": [
+   0.58,
+   0.78
+  ],
+  "back.special": [
+   0.52,
+   0.74
+  ]
+ }
+}
