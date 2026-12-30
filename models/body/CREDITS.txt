@@ -1,0 +1,35 @@
+Head-and-shoulders model: which way a head is facing when the face cannot be seen (used during a test)
+=======================================================================================================
+When students bend over their paper, turn round or sit too far away, the camera can't see their faces. The app then finds each student
+with Google's ready-made object finder (EfficientDet-Lite2, MediaPipe, Apache 2.0 licence), and the four networks in this folder work out
+which way the head is facing. The app compares every look with the same student's own earlier looks.
+
+Files
+- model.json, place1.bin, place2.bin: the finder. It finds the exact place of the head and tells whether the student is bent over the own
+  paper (1.9 million numbers).
+- head1.json, head1a.bin, head1b.bin and head2.json, head2a.bin, head2b.bin: two readers. They get a close picture of the head and read
+  which way it is facing, even from behind (small vision transformers, 5.6 million numbers each). Their answers are averaged.
+- chest.json, chest1.bin, chest2.bin: used only when a head seems to face backwards. It sees the body with the head covered and tells where
+  the chest points (1.9 million numbers). A head can't be turned much more than 100 degrees from its own chest, so a head that seems to
+  face backwards over a chest that faces the desk is usually bent over the paper.
+
+All four started from ready-made head direction networks: HFHPE by Katsuya Hyodo (github.com/PINTO0309/High-Angle_Robust_Fast_Head_Pose_
+Estimation, MIT licence). We trained them further for classrooms.
+
+What they learned from
+- 7,841 students in 400 photos of real lessons in three classrooms (ClaBehavior, github.com/CCNUZFW/Student-behavior-detection-system),
+  with labels such as writing, reading, looking up and turned head.
+- 4,433 people in everyday photos from COCO 2017 (cocodataset.org) and 4,062 people from PASCAL VOC (host.robots.ox.ac.uk/pascal/VOC).
+- 42,135 heads of made-up people seen from every side, with known angles: "yawpose" by Katsuya Hyodo (github.com/PINTO0309/YawNet), CC BY 4.0.
+- Practice pictures made on the computer: heads seen from behind, turned away or bent down, placed on bodies seen from the front, the side
+  and the back, with painted school uniforms.
+
+How good they are
+Tested on photos of three classrooms, each time with networks that had never seen that classroom:
+- single looks: 96.9% of the heads turned far to a side or backwards were found; 3.6% of looks at students writing, reading or looking up were
+  called turned by mistake;
+- mock tests made from these photos (296 hours; photos taken from another camera position left out; 16,529 moments): 94.9% flagged (far to a side 95.2%, backwards 94.2%), with about 4 wrong flags
+  an hour for each student.
+The networks in this folder have learned from all three classrooms, so they can only be tested again in a new one: check them in a mock test.
+
+No photo of anyone is stored in this folder. School use only.
