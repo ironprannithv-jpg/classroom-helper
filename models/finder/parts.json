@@ -1,0 +1,10 @@
+{
+ "about": "EfficientDet-Lite2 object finder from Google MediaPipe, cut into parts. The app joins them again.",
+ "size": 12138859,
+ "parts": [
+  "part1.bin",
+  "part2.bin",
+  "part3.bin",
+  "part4.bin"
+ ]
+}

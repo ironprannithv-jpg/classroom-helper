@@ -1,0 +1,7 @@
+Object finder: finds people in the camera picture (used during a test)
+==============================================================================================
+EfficientDet-Lite2, a ready-made model from Google's MediaPipe library, trained on the COCO photos. Apache 2.0 licence.
+developers.google.com/edge/mediapipe/solutions/vision/object_detector
+The model file is cut into four parts here (part1.bin to part4.bin) because it is large. The app joins them when the camera is turned on.
+The app asks it about people. It also looks for phones when the phone finder (models/phones/) cannot run, for example in an old browser. It finds only
+about half of them.
