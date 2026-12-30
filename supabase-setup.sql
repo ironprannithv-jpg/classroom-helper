@@ -1,4 +1,4 @@
--- 4-in-1 Classroom Helper: database setup
+-- Third Eye: database setup
 -- Paste all of this into Supabase > SQL Editor > New query, then click Run. Run it once.
 
 -- 1. Tables ---------------------------------------------------------------
@@ -18,6 +18,8 @@ create table public.students (
   roll_no text,
   class text,
   parent_contact text,
+  rule text check (rule in ('Boy', 'Girl')),   -- which haircut rule counts for this student
+  hair_ok boolean not null default false,      -- excused from the haircut check
   created_at timestamptz default now()
 );
 
@@ -33,7 +35,7 @@ create table public.records (
   type text not null check (type in ('attendance', 'uniform', 'flag')),
   result text not null,               -- Present / Late / Absent, uniform class, or flag class
   confidence int,                     -- AI confidence, 0 to 100
-  clip_path text,                     -- 20-second clip in the 'clips' storage bucket (flags only)
+  clip_path text,                     -- 20-second clip (or the picture of a haircut or shoe flag) in the 'clips' storage bucket (flags only)
   status text check (status in ('Pending', 'Correct', 'Wrong')),
   reviewed_by text,
   note text,
@@ -93,6 +95,26 @@ grant usage, select on all sequences in schema public to authenticated;
 grant execute on function public.my_role(), public.my_subject() to authenticated;
 revoke all on public.staff, public.students, public.records from anon;
 
+-- 3c. What the app has learned: numbers made from photos of the faces and of the uniform, and from voices. The photos and recordings themselves are not kept
+create table if not exists public.samples (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  kind text not null check (kind in ('face', 'uniform', 'voice')),
+  student_id bigint references public.students on delete cascade,   -- whose face or voice. Deleted together with the student
+  label text,                                                        -- the uniform: who wears it, and what is missing. The voice: aloud or whispered
+  data text not null
+);
+alter table public.samples enable row level security;
+create policy "teachers can use what was learned" on public.samples
+  for select to authenticated using (public.my_role() in ('class_teacher', 'teacher'));
+create policy "class teacher teaches the app" on public.samples
+  for insert to authenticated with check (public.my_role() = 'class_teacher');
+create policy "class teacher deletes what was learned" on public.samples
+  for delete to authenticated using (public.my_role() = 'class_teacher');
+revoke all on public.samples from anon;
+grant select, insert, delete on public.samples to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- 4. Private storage for flag clips --------------------------------------
 
 insert into storage.buckets (id, name, public) values ('clips', 'clips', false);
@@ -103,6 +125,9 @@ create policy "teachers save clips" on storage.objects
   for insert to authenticated with check (bucket_id = 'clips' and public.my_role() in ('class_teacher', 'teacher'));
 create policy "class teacher deletes clips" on storage.objects
   for delete to authenticated using (bucket_id = 'clips' and public.my_role() = 'class_teacher');
+
+create policy "teachers delete haircut and shoe pictures" on storage.objects
+  for delete to authenticated using (bucket_id = 'clips' and name like '%-look.jpg' and public.my_role() in ('class_teacher', 'teacher'));
 
 -- 5. Add the staff (run AFTER creating their logins) ----------------------
 -- Supabase > Authentication > Users > Add user > Create new user (email + password, tick Auto Confirm).
