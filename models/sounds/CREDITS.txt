@@ -1,33 +1,33 @@
-Sound model: Background Noise, Talking, Laughing (giggles and chuckles count as Laughing)
+The ear: background noise, talking, laughing (giggles count as laughing) and muttering (whispers and low voices)
+===============================================================================================================
+Every half second the app turns the newest 2 seconds of sound into a picture of 128 pitch bands, and this network gives a score from 0 to 1 for
+each of the four kinds of sound. Laughing is listened for whenever the camera is on, muttering only during a test.
 
-The model in this folder was trained for this project on public recordings. No recordings are
-stored in the app; only the trained model files (model.json, weights.bin, metadata.json) are here.
+Files
+- net.json, part1.bin, part2.bin: the network (4.2 million numbers).
 
-Recordings used for training, with thanks:
+It started from a ready-made network that already knew 527 kinds of sound: EfficientAT, model mn10_as, by F. Schmid, K. Koutini and G. Widmer
+(github.com/fschmid56/EfficientAT, MIT licence), trained by them on Google's AudioSet. We trained it further on 126,000 two-second sounds
+mixed on the computer to sound like a classroom.
 
-1. EmoGator vocal burst dataset (laughs, giggles and other voice sounds such as gasps and sighs)
-   F. Buhl, "EmoGator: A New Open Source Vocal Burst Dataset with Baseline Machine Learning
-   Classification Methodologies", 2023. https://github.com/fredbuhl/EmoGator
-   Licence: Apache License 2.0
+Recordings used, with thanks
+- EmoGator (F. Buhl, github.com/fredbuhl/EmoGator), Apache 2.0: laughs, giggles, and other voice sounds such as gasps and sighs.
+- EARS, Expressive Anechoic Recordings of Speech (J. Richter and others, Interspeech 2024), CC BY-NC 4.0: real whispering, low voices and
+  normal and fast reading by 107 people.
+- Coswara (N. Sharma and others, IISc Bangalore, github.com/iiscleap/Coswara-Data), CC BY 4.0: counting, vowel sounds, coughs and breathing
+  recorded on people's own phones and laptops. Only the sounds were used, none of the other information.
+- ESC-50 (K. J. Piczak, github.com/karolpiczak/ESC-50), CC BY-NC 3.0: room sounds, coughs, sneezes, breathing and laughing.
+- AudioMNIST (S. Becker and others, github.com/soerenab/AudioMNIST), MIT: spoken digits by 60 speakers.
+- MS-SNSD (C. Reddy and others, Microsoft, Interspeech 2019), noise clips from Freesound (CC0) and DEMAND (CC BY-SA 3.0): squeaky chairs,
+  doors, typing, air conditioners and other machines.
+- Made on the computer: pen strokes, turning pages, ceiling fans, and whispers imitated from normal voices.
+The people and recordings in the test were never used in training.
 
-2. ESC-50 environmental sound dataset (room sounds, coughs, sneezes, laughing)
-   K. J. Piczak, "ESC: Dataset for Environmental Sound Classification", Proceedings of the
-   23rd ACM International Conference on Multimedia, 2015. https://github.com/karolpiczak/ESC-50
-   Licence: Creative Commons Attribution-NonCommercial 3.0 (non-commercial use only).
-   Clips originally from freesound.org.
+Results on new people
+- Two-second sounds: 94.0% of 6,000 right (background 96.7%, talking 92.1%, laughing 89.6%, muttering 97.5%).
+- Mock tests made on the computer: 98.5% of 879 muttering moments flagged, with 4 wrong flags in 7 hours of fans, pens, pages, sudden sounds
+  and coughs. 91.3% of laughs flagged when a smiling face was in view (group laughter 98.6%, long laughs 96.3%, giggles 80.7%), 69.3% when no smiling
+  face could be seen, with 2 wrong flags in an hour of non-stop talking.
+Your own classroom may sound different, so check it in a mock test. A whisper far from the laptop, or quieter than the fan, can't be heard.
 
-3. Coswara dataset (coughs, breathing, counting and vowel sounds recorded on people's own phones
-   and laptops; only the sounds were used, none of the other information)
-   N. Sharma et al., "Coswara - A Database of Breathing, Cough, and Voice Sounds for COVID-19
-   Diagnosis", Interspeech 2020. LEAP Lab, Indian Institute of Science, Bangalore.
-   https://github.com/iiscleap/Coswara-Data
-   Licence: Creative Commons Attribution 4.0
-
-4. AudioMNIST (spoken digits by 60 speakers)
-   S. Becker et al., "AudioMNIST: Exploring Explainable Artificial Intelligence for Audio
-   Analysis on a Simple Benchmark", Journal of the Franklin Institute, 2023.
-   https://github.com/soerenab/AudioMNIST
-   Licence: MIT
-
-Because one source (ESC-50) is for non-commercial use only, use this model for school and
-learning purposes only.
+No recording of anyone is stored in this folder. School use only, because of the terms of the sound sets.
