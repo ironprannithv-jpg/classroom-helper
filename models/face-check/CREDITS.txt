@@ -5,10 +5,12 @@ Files
   expression scores (for example "mouth smile left").
   https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
   Licence: Apache License 2.0. The file is unchanged.
-- smile-model.json and smile-model.bin: a picture model made for this project. It looks at the
-  face itself (64 x 64, grey) and says how likely it is to be smiling.
-- smile.json: a small checker of the 52 expression scores, and the numbers that mix it with the
-  picture model into one smiling score from 0 to 1.
+- smile-model.json, smile1.bin and smile2.bin: a picture network. It looks at the face itself
+  (96 x 96, grey) and says how likely it is to be smiling. It started from MobileNetV2
+  (M. Sandler and others, Google, Apache License 2.0), which already knew 1,000 kinds of
+  pictures, and was trained further on the faces below.
+- smile.json: a small checker of the expression scores, and the numbers that mix it with the
+  picture network into one smiling score from 0 to 1.
 
 Training photos (only the trained numbers are stored here, not the photos)
 - facial_expressions by muxspace: https://github.com/muxspace/facial_expressions
@@ -18,11 +20,10 @@ Training photos (only the trained numbers are stored here, not the photos)
   is stated; used for learning purposes only.
 Split: 18,561 faces to train, 2,651 to tune the mix, 5,304 kept aside for testing.
 
-Test on 4,396 faces never used in training (one look at one face):
-- at 0.95 (the app's SMILE_MIN): straight faces wrongly called smiling 0.3%; of the faces it called
-  smiling, 99.1% really were; it found 54.8% of smiling faces in a single look (the app takes
-  several looks a second and needs 2 smiling looks)
-- at 0.70: smiles found 78.7% (expression scores alone: 68.1%), straight faces wrongly called
-  smiling 2.5% (expression scores alone: 3.6%)
+Test on 4,396 faces never used in training (one look at one face)
+- smiling or not: right for 93.1% (the first version, made only for this project: 91.6%)
+- at 0.95 (the app's SMILE_MIN): straight faces wrongly called smiling 0.25%; of the faces it
+  called smiling, 99.3% really were; it found 62.3% of smiling faces in a single look (the app
+  takes several looks a second and needs 2 smiling looks)
 
 Everything runs inside the browser. No picture is sent anywhere for the face check.

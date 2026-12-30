@@ -1,5 +1,5 @@
 {
- "about": "Smiling-face check for the Classroom Helper. Two parts, combined with \"mix\": (1) a checker of the 52 face expression scores from the MediaPipe face landmark model (\"names\", \"w\", \"b\"), and (2) a picture model that looks at the face itself (smile-model.json). Trained on 18,561 labelled face photos, tested on 4,396 other photos.",
+ "about": "Smiling-face check. Two parts, combined with \"mix\": (1) a checker of the face expression scores from the MediaPipe face landmark model (\"names\", \"w\", \"b\"), and (2) a picture network that looks at the face itself (smile-model.json). Trained on 18,561 labelled face photos, tested on 4,396 other photos.",
  "names": [
   "browDownLeft",
   "browDownRight",
@@ -86,8 +86,8 @@
  ],
  "b": -2.88211,
  "mix": {
-  "picture": 0.862,
-  "scores": 0.23709,
-  "b": 0.02747
+  "picture": 1.365,
+  "scores": 0.116,
+  "b": -0.1566
  }
 }
