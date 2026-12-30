@@ -1,0 +1,28 @@
+Head direction model (head.json), used during a test
+
+What it does
+MediaPipe Face Landmarker (Google, Apache 2.0) finds each face and gives 3D points on it. Our network reads 64 of those points and
+gives two angles: how far the head is turned and how far it is bent down. The app compares them with that student's own normal direction.
+
+Trained on
+- BIWI Kinect Head Pose Database, ETH Zurich (G. Fanelli, M. Dantone, J. Gall, A. Fossati, L. Van Gool, "Random Forests for Real Time
+  3D Face Analysis", IJCV 2013): photos of 20 people with the measured angle of the head. For research and education only, not for
+  commercial use.
+- AFLW2000-3D (X. Zhu, Z. Lei, X. Liu, H. Shi, S. Z. Li, "Face Alignment Across Large Poses: A 3D Solution", CVPR 2016), made from the
+  AFLW photos (M. Koestinger and others): 1,969 photos with head angles. For research use.
+- 60,000 turned copies we made on the computer from 690 of the AFLW2000-3D training photos.
+11,795 photos to train, 1,174 to tune, 4,677 to test. The people used for the results below were never used in training.
+
+Results on new people
+- Head facing their own paper (within 20 degrees of normal): left alone 99.4% of the time (5,504 looks).
+- Head turned 30 degrees or more: called looking sideways 99.0% of the time (4,007 looks).
+- Between 20 and 30 degrees it can go either way.
+- Average error: 3.2 degrees for turning, 4.0 degrees for bending down.
+- Mock tests made on the computer from real photos of 6 new people (writing, looking up, short glances and cheating), together with the
+  eyes model: 96.7% of 10,157 cheating moments flagged. Looking sideways 97.8%, turning back 99.3%, looking down at the lap 98.9%, eyes
+  only 93.5%, repeated peeks 91.7%, leaving the seat 99.6%. There were 507 wrong flags in 240 hours of one student sitting a test,
+  about 2 an hour, mostly looks to the side while thinking.
+- Two neighbours: facing each other 96.0% of 473 moments, leaning over 95.6% of 477, with 6 wrong flags in 20 hours.
+These people were adults in good light, so check the numbers again in your own classroom.
+
+No photo of anyone is stored in this folder. School use only, because of the terms of the photo sets.
