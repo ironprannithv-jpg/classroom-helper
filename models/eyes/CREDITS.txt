@@ -1,0 +1,24 @@
+Eyes model: where a student's eyes point (used during a test)
+============================================================================
+Two small networks we trained for this app, in one file (1 million numbers together, 2 MB). Both look at a level strip of both eyes together
+with the direction of the head, and give the sideways and downward angles of the eyes and how unsure they are. Their answers are averaged,
+which makes fewer mistakes than one network alone.
+
+What they learned from (59,000 training examples)
+- 9,510 everyday face photos from the "facial expressions" collection (github.com/muxspace/facial_expressions) and 4,208 photos of
+  people turning their heads (BIWI Kinect Head Pose Database, G. Fanelli and others, ETH Zurich; for research and non-commercial use).
+  The eye angles of these photos were read by a large gaze model: a ResNet-18 trained on the ETH-XGaze dataset (X. Zhang and others,
+  ECCV 2020, CC BY-NC-SA 4.0), published by H. Hysts (github.com/hysts/pytorch_mpiigaze_demo, MIT licence).
+- 2,235 computer-made faces with known eye angles (Reality Lab, University of Washington).
+- 43,123 copies of these faces turned and bent to new positions on the computer. Pictures were also made smaller, darker, blurred and
+  noisy, like faces further away, and parts of them were hidden, as by glasses or hair.
+Use them for school and other non-commercial work only, because of the licences above.
+
+How good they are
+- On 1,184 photos of new people (AFLW2000-3D, X. Zhu and others; never used in training), at the size of a face about 2.3 metres from a
+  1280-pixel camera: 4.4 degrees average difference from the large model (one network alone: 4.7). When the eyes really pointed 25 degrees
+  or more to a side, they saw that side in 96% of the photos. Of the photos with eyes straight ahead, they called 1.4% clearly sideways.
+- They work up to about 3 metres with a 1280-pixel camera.
+- They do not work equally well for everyone. In the mock tests they caught 97% to 99% of eyes-only looks for most people, but 79% for one man who was often smiling with his eyes half closed (one network alone: 41%).
+  Dark glasses, reflections on glasses, a cap and hair over the eyes also make them miss.
+- The student's own book may lie to one side: when the eyes look far down, they may point further to a side before it counts.
