@@ -1,0 +1,18 @@
+Faces (used for attendance, and to put a name to a flag)
+
+A ready-made network turns a face into 512 numbers. Photos of the same person give nearly the same numbers, and photos of two people give different ones. So the app needs only a few
+photos of each student: it keeps the average of their numbers, and compares every face near the camera with it. Three looks at the same face are put together. The face is first turned
+upright and cut out, so that the eyes, the nose and the mouth are always at the same place of a picture of 112 x 112 spots.
+
+Files: net1.bin to net3.bin (the network, 8.2 MB together), parts.json (how they are joined), worker.js. The program that runs them is in ../phones/. The points of the face come from
+../face-check/.
+
+The network: GhostNet, trained on MS1MV3 (photos of 93,000 people) by Leondgarse, Keras_insightface, MIT License. We did not train it further. We turned it into the ONNX format with
+16-bit numbers. It is run by ONNX Runtime Web (Microsoft), MIT License.
+
+Tested on photos of adults that were not used to choose the limits:
+- 50 Indian film actors, photos taken over many years (shared on GitHub by maharshijani05, only used for this test), in classes of 40 with 5 photos each and three looks: 28,755 of 28,756 named right, 0 named wrong; 12 of
+  7,200 looks at strangers got a name. With 3 photos each: 28,788 of 28,800. With only one look: 98.3%.
+- 4 people who were filmed twice (BIWI Kinect Head Pose), learned from one film and tested with the other: every look was named right up to 35 degrees to a side or up and down (379 looks), 88% between
+  35 and 50 degrees (112 looks), and nobody got a wrong name.
+Children and teenagers were not in these tests. Brothers, sisters and twins can be mixed up: check their attendance.

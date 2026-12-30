@@ -1,0 +1,11 @@
+{
+ "about": "Turns a face into 512 numbers: photos of the same person give nearly the same numbers. A ready-made network (GhostNet, from Keras_insightface by leondgarse, MIT), with 16-bit numbers, run by ONNX Runtime Web (MIT). Cut into parts; worker.js joins them again.",
+ "net": {
+  "size": 8171938,
+  "parts": [
+   "net1.bin",
+   "net2.bin",
+   "net3.bin"
+  ]
+ }
+}
