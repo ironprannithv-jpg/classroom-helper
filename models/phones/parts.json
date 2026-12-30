@@ -1,0 +1,21 @@
+{
+ "about": "Phone finder: D-FINE-S (Apache-2.0), run by ONNX Runtime Web (MIT). Cut into parts; worker.js joins them again.",
+ "picture": 384,
+ "net": {
+  "size": 14475400,
+  "parts": [
+   "net1.bin",
+   "net2.bin",
+   "net3.bin",
+   "net4.bin",
+   "net5.bin"
+  ]
+ },
+ "engine": {
+  "size": 3798999,
+  "parts": [
+   "engine1.bin",
+   "engine2.bin"
+  ]
+ }
+}

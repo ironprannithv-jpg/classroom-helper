@@ -1,0 +1,33 @@
+Phones (used during a test)
+
+The app looks at one desk at a time, every time a little closer, wider or to the side. A flag comes only when a phone was seen clearly in at least 3
+of the last 8 looks (or fairly clearly in all 8), for 2 seconds or longer. It is followed when it moves, for example from the desk to the ear. It works beside the app in its own worker (worker.js), so nothing else has to wait for it.
+
+Files: net1.bin to net5.bin (the network, 14.5 MB), engine1.bin and engine2.bin (the program that runs it, packed), ort.wasm.min.js and
+ort-wasm-simd-threaded.mjs (its two small helpers), worker.js, parts.json.
+
+The network
+- D-FINE-S by Y. Peng, H. Li, P. Wu, Y. Zhang, X. Sun and F. Wu (D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement),
+  Apache License 2.0. Its makers trained it on Objects365 and COCO to find 80 kinds of things. The ONNX file is from D-FINE-ONNX-Sample by K. Takahashi
+  (Kazuhito00), Apache License 2.0.
+- We changed it to 384 x 384 pictures and trained it further on phones held in a hand, at the ear, on a desk or half hidden, and on places without a phone
+  that fooled it: idle hands, hands with pens, pencil boxes, ties, ID cards, watches, posters and dark clothes. The file in the app is a mix of the ready-made and the
+  further-trained numbers (70% further-trained and 30% ready-made), because the mix made the fewest mistakes.
+- It is run by ONNX Runtime Web (Microsoft), MIT License.
+
+Practice pictures: about 8,500 photos with phones and 27,000 places without a phone.
+Photos with phones: COCO 2017 (through ptpthoang/yolov8-smartphone-detection), Open Images (through AMEERAZAM08/Cell-Phone-Custom-Object-Detection-v2-Using-Yolov7),
+ys124xkd/phone-detection-yolov8, bwssytems/phone-usage-computer-vision, bsaisoumith/Driver-Seatbelt-and-Mobile-Phone-detection-using-YOLOv5 (HCL Technologies,
+CC BY 4.0), aakash1516/Smart-Detection-of-Helmet-Mobile-Usage-Violations-Using-YOLOv8-and-OCR (CC BY 4.0). Classrooms and exam rooms: hdskjhdjshdsuhdsj/YOLOv11-
+Classroom-Behavior-Detection, part of anh1671020030/exam-cheating-detection, MithuN19/Exam_Cheating_Detection-yolo (only as places without a phone), two rooms of ClaBehavior (CCNUZFW). Other people: COCO 2017, PASCAL VOC. All of them
+are shared on GitHub. None of the pictures are in this project.
+
+Tests, with photos and rooms never used for practice
+- Phones in the hand or at the ear, in clear view (271 photos, ABBACIZOULIKHA/Phone_Usage_Detection): 96% found within 8 looks (Google's EfficientDet-
+  Lite2, used in the app before: 58% in one look; this network: 92% in one look, with about as many mistakes).
+- Everyday photos from COCO, many phones small or lying about (184 photos): 79%.
+- 38 photos of a full class, about 28 students in each, phones small and often half hidden: 58% of 125 phones, with about 18 mistakes for every 1,000
+  students, mostly dark pouches, veils and pens.
+- 1,000 desks in a lesson without phones: 5 taken for a phone by mistake. 132 close views of hands writing in an exam: 7, mostly pens and folded papers.
+- A real exam film (2 minutes, 7 students, two phones used): both found, and no wrong phone flag.
+Check it in your own classroom: a calculator, a pencil box or a dark pouch can look like a phone.
