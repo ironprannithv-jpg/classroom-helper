@@ -1,0 +1,20 @@
+Voices (used during a test, to say who probably talked)
+
+A ready-made network turns 3 seconds of speech into 192 numbers. The same voice gives nearly the same numbers. Each student reads a short text aloud and whispers another one, because
+whispering sounds quite different and is what is mostly heard during a test. The app keeps the average numbers of both. When muttering is flagged, it compares the last seconds of sound
+with every learned voice. It only names a student when it is sure enough, and the teacher decides. A teacher whose voice is learned is not flagged for talking. No recording is kept.
+
+Files: net1.bin to net5.bin (the network, 13.3 MB together), parts.json (how they are joined), worker.js (it also turns the sound into 80 bands). The program that runs them is in
+../phones/.
+
+The network: ERes2Net from 3D-Speaker (Alibaba), trained on VoxCeleb, Apache License 2.0, in the ONNX format from sherpa-onnx (Apache License 2.0). We did not train it further. We gave it
+16-bit numbers. It is run by ONNX Runtime Web (Microsoft), MIT License.
+
+Tested with 107 people from EARS (Expressive Anechoic Recordings of Speech, CC BY-NC 4.0, used in this folder only for the test). Learned near the microphone, asked with other texts from further away in
+another room, with noise:
+- Reading in a normal voice: 95% named right, 0.0% named wrong, 5% not named
+- Reading fast: 98% named right, 0.0% named wrong, 2% not named
+- Low mumbling: 73% named right, 0.3% named wrong, 26% not named
+- Whispering: 82% named right, 0.8% named wrong, 17% not named
+These are answers after 4 seconds of speech, in classes of 40, for the 53 people who were not used to choose the line. After 8 seconds: 100%, 100%, 86% and 98% named right. Voices that were
+never learned got a name 2 to 10% of the time.

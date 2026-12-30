@@ -1,0 +1,13 @@
+{
+ "about": "Turns a few seconds of speech into 192 numbers: the same voice gives nearly the same numbers. A ready-made network (ERes2Net from 3D-Speaker, Apache 2.0, trained on VoxCeleb), with 16-bit numbers, run by ONNX Runtime Web (MIT). Cut into parts; worker.js joins them again.",
+ "net": {
+  "size": 13304235,
+  "parts": [
+   "net1.bin",
+   "net2.bin",
+   "net3.bin",
+   "net4.bin",
+   "net5.bin"
+  ]
+ }
+}
